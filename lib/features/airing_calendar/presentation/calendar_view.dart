@@ -84,15 +84,15 @@ class CalendarView extends StatelessWidget {
         if (!state.notionConfigured) _buildNoticeBanner(context),
         if (state.notionConfigured) ...[
           _buildBoundSection(context),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
         ],
         _buildWeekdaySelector(context),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (selectedItems.isEmpty)
           _buildEmptyDay(context)
         else ...[
           _buildDayHeader(context),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           _buildDayItems(context, selectedItems),
         ],
       ],
@@ -101,10 +101,10 @@ class CalendarView extends StatelessWidget {
 
   Widget _buildEmptyDay(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant,
         ),
@@ -135,7 +135,7 @@ class CalendarView extends StatelessWidget {
           final dateLabel = '${date.month}月${date.day}日';
           final label = weekday == now.weekday ? '今天' : entry.value;
           return Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
             child: ChoiceChip(
               label: _WeekdayChipLabel(
                 label: label,
@@ -160,11 +160,11 @@ class CalendarView extends StatelessWidget {
 
   Widget _buildNoticeBanner(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant,
         ),
@@ -175,7 +175,7 @@ class CalendarView extends StatelessWidget {
             Icons.info_outline,
             color: Theme.of(context).colorScheme.primary,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               '未检测到 Notion 绑定信息，仅展示 Bangumi 放送列表。',
@@ -206,7 +206,7 @@ class CalendarView extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Divider(
                 color: Theme.of(context).colorScheme.outlineVariant,
@@ -215,13 +215,13 @@ class CalendarView extends StatelessWidget {
           ],
         ),
         if (hasBound) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: layout.boundCardHeight,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: state.boundItems.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, index) {
                 final item = state.boundItems[index];
                 final title = item.nameCn.isNotEmpty ? item.nameCn : item.name;
@@ -264,11 +264,11 @@ class CalendarView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         Expanded(
           child: Divider(color: Theme.of(context).colorScheme.outlineVariant),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppSpacing.sm),
         ViewModeToggle(
           mode: state.calendarViewMode,
           compact: true,
@@ -298,7 +298,7 @@ class CalendarView extends StatelessWidget {
             children: [
               for (final item in items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _CalendarItemCard(
                     item: item,
                     detail: state.detailCache[item.id],
@@ -488,7 +488,7 @@ class _BoundBangumiCard extends StatelessWidget {
     return Material(
       color: moduleTheme.containerColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         side: BorderSide(color: moduleTheme.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
@@ -498,7 +498,7 @@ class _BoundBangumiCard extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -511,13 +511,14 @@ class _BoundBangumiCard extends StatelessWidget {
                           width: layout.boundCoverWidth,
                           height: layout.boundCoverHeight,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
                                 padding: EdgeInsets.only(
+                                  // 给右侧未读徽标预留的位置，跟着徽标宽度走，不进间距阶梯。
                                   right: missingCount > 0 ? 28 : 0,
                                 ),
                                 child: Text(
@@ -531,10 +532,10 @@ class _BoundBangumiCard extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               Wrap(
-                                spacing: 6,
-                                runSpacing: 6,
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.sm,
                                 children: [
                                   if (showRatings && yougnScore != null) ...[
                                     _InfoChip(
@@ -560,24 +561,24 @@ class _BoundBangumiCard extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: AppSpacing.sm),
                               _LabeledValueRow(
                                 label: watchStatusLabel,
                                 value: watchStatusValue,
                                 highlightLabel: cadenceLabel.isNotEmpty,
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               _LabeledValueRow(
                                 label: '最近更新',
                                 value: _formatLatestEpisodeUpdate(summary),
                                 highlightLabel: true,
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               _LabeledValueRow(
                                 label: '下次更新',
                                 value: _formatNextEpisodeUpdate(summary),
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               _LabeledValueRow(
                                 label: '最近观看',
                                 value: _formatWatchMoment(lastWatchedAt),
@@ -588,7 +589,7 @@ class _BoundBangumiCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   ProgressSegmentsBar(
                     watched: watchedEpisodes,
                     updated: updated,
@@ -598,7 +599,7 @@ class _BoundBangumiCard extends StatelessWidget {
                     remainingColor: moduleTheme.progressRemainingColor,
                     height: 10,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     progressLabel,
                     maxLines: 1,
@@ -692,7 +693,7 @@ class _CalendarItemCard extends StatelessWidget {
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.22)
           : moduleTheme.containerColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         side: BorderSide(
           color:
               isBound ? moduleTheme.hoverBorderColor : moduleTheme.borderColor,
@@ -704,7 +705,7 @@ class _CalendarItemCard extends StatelessWidget {
         onTap: onTap,
         onLongPress: onLongPress,
         child: Padding(
-          padding: EdgeInsets.all(compact ? 12 : 14),
+          padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
           child: Stack(
             children: [
               Column(
@@ -718,7 +719,7 @@ class _CalendarItemCard extends StatelessWidget {
                         width: layout.dayCoverWidth,
                         height: layout.dayCoverHeight,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -738,7 +739,7 @@ class _CalendarItemCard extends StatelessWidget {
                                   ),
                                 ),
                                 if (isBound) ...[
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: AppSpacing.sm),
                                   _InfoChip(
                                     label: '已绑定',
                                     backgroundColor:
@@ -749,10 +750,10 @@ class _CalendarItemCard extends StatelessWidget {
                               ],
                             ),
                             if (hasRating) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpacing.sm),
                               Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
+                                spacing: AppSpacing.sm,
+                                runSpacing: AppSpacing.sm,
                                 children: [
                                   if (score > 0)
                                     _InfoChip(
@@ -772,15 +773,15 @@ class _CalendarItemCard extends StatelessWidget {
                                 ],
                               ),
                             ],
-                            const SizedBox(height: 8),
+                            const SizedBox(height: AppSpacing.sm),
                             _LabeledValueRow(label: '放送', value: airRangeText),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             _LabeledValueRow(
                               label: '最近更新',
                               value: _formatLatestEpisodeUpdate(summary),
                               highlightLabel: true,
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             _LabeledValueRow(
                               label: isBound ? '最近观看' : '下次更新',
                               value: isBound
@@ -792,7 +793,7 @@ class _CalendarItemCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.sm),
                   ProgressSegmentsBar(
                     watched: watchedEpisodes,
                     updated: updated,
@@ -802,7 +803,7 @@ class _CalendarItemCard extends StatelessWidget {
                     updatedColor: moduleTheme.progressUpdatedColor,
                     remainingColor: moduleTheme.progressRemainingColor,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     isBound
                         ? '已追 $watchedEpisodes / 已更 $updated / 共 ${total > 0 ? total : '-'}'
@@ -814,10 +815,10 @@ class _CalendarItemCard extends StatelessWidget {
                     ),
                   ),
                   if (tagPool.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
                       children: tagPool
                           .map(
                             (tag) => _InfoChip(
@@ -831,7 +832,7 @@ class _CalendarItemCard extends StatelessWidget {
                     ),
                   ],
                   if (!compact && item.summary.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.summary,
                       maxLines: 2,
@@ -879,7 +880,7 @@ class _CoverImage extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.row),
         ),
         child: Icon(icon, size: min(width, height) * 0.34),
       );
@@ -890,7 +891,7 @@ class _CoverImage extends StatelessWidget {
     }
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.row),
       child: CachedNetworkImage(
         imageUrl: url,
         width: width,
@@ -920,12 +921,12 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: compact ? 8 : 10,
-        vertical: compact ? 4 : 5,
+        horizontal: compact ? AppSpacing.sm : AppSpacing.md,
+        vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
@@ -952,7 +953,7 @@ class _BoundQuickActionButton extends StatelessWidget {
     final theme = Theme.of(context);
     final moduleTheme = theme.extension<ContentModuleThemeExtension>() ??
         ContentModuleThemeExtension.fromScheme(theme.colorScheme);
-    final radius = BorderRadius.circular(999);
+    final radius = BorderRadius.circular(AppRadius.pill);
 
     return Tooltip(
       message: '+1',
@@ -963,7 +964,7 @@ class _BoundQuickActionButton extends StatelessWidget {
           onTap: onPressed,
           borderRadius: radius,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               border: Border.all(color: moduleTheme.borderColor),
               borderRadius: radius,
@@ -1001,12 +1002,12 @@ class _CompactUnreadBadge extends StatelessWidget {
 
     return Container(
       constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-      padding: EdgeInsets.symmetric(horizontal: circular ? 0 : 6),
+      padding: EdgeInsets.symmetric(horizontal: circular ? 0 : AppSpacing.sm),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: backgroundColor,
         shape: circular ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circular ? null : BorderRadius.circular(999),
+        borderRadius: circular ? null : BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
@@ -1099,7 +1100,7 @@ class _CalendarModuleLayout {
         isMedium: false,
         isNarrow: false,
         boundCardWidth: 352,
-        boundCardHeight: 236,
+        boundCardHeight: 240,
         boundCoverWidth: 84,
         boundCoverHeight: 112,
         dayCoverWidth: 80,
@@ -1112,7 +1113,7 @@ class _CalendarModuleLayout {
         isMedium: true,
         isNarrow: false,
         boundCardWidth: 320,
-        boundCardHeight: 236,
+        boundCardHeight: 240,
         boundCoverWidth: 78,
         boundCoverHeight: 108,
         dayCoverWidth: 74,
@@ -1124,7 +1125,7 @@ class _CalendarModuleLayout {
       isMedium: false,
       isNarrow: true,
       boundCardWidth: 292,
-      boundCardHeight: 236,
+      boundCardHeight: 240,
       boundCoverWidth: 72,
       boundCoverHeight: 98,
       dayCoverWidth: 68,
