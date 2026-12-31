@@ -25,6 +25,8 @@
 
 - 页面与组件里**不再写死颜色**，一律取 `ColorScheme` 或对应 `ThemeExtension`；写死值只允许出现在 `lib/core/theme/` 内。
 - 状态语义色只表达「已配置 / 警告 / 错误」三件事，不当装饰色使用。
+- 例外：压在图片上的遮罩与反色文字（如封面图上的黑色渐变遮罩与白字）属于固定对比度处理，
+  可以写死；除此之外状态色一律走 `MappingThemeExtension` / `ColorScheme`。
 - 深浅色都由同一 seed 派生；OLED 模式只调中性色阶，保证两种模式下的对比度一致。
 
 ## 2. 字体与排版
@@ -106,7 +108,11 @@
 
 1. `flutter analyze` 必须 0 error；
 2. `flutter test` 不得新增失败（现有基线见 `docs/ux/flows.md` 末尾）；
-3. 视觉改动用 widget 测试 `--update-goldens` 出 PNG 人工/看图复核，见 `test/tool/`。
+3. 视觉改动用 widget 测试 `--update-goldens` 出 PNG 人工/看图复核，见 `test/tool/`：
+   - `page_golden_test.dart`：View 层逐像素基线（放送页、今日安利页）。
+   - `page_level_shot_test.dart`：整页级出图，渲染真实页面并用 MockClient 挡掉
+     Bangumi / Notion 请求，产物在 `test/tool/out/`，用来做重构前后对照
+     （见 `docs/ux/compare/`）。
 
 出图时的两个坑：加载字体必须包在 `tester.runAsync()` 里；主题测试要用 `useSystemFont: true`，否则 google_fonts 会尝试联网取字体而挂住。
 

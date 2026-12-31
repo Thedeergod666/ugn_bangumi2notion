@@ -108,7 +108,11 @@ Map<String, dynamic> _notionPage({
         'id': 't',
         'type': 'title',
         'title': [
-          {'type': 'text', 'text': {'content': title}},
+          {
+            'type': 'text',
+            'plain_text': title,
+            'text': {'content': title},
+          },
         ],
       },
       '悠gn评分': {'id': 's', 'type': 'number', 'number': yougnScore},
@@ -132,7 +136,11 @@ Map<String, dynamic> _notionPage({
         'id': 'sr',
         'type': 'rich_text',
         'rich_text': [
-          {'type': 'text', 'text': {'content': '这一季的节奏比上一季稳。'}},
+          {
+            'type': 'text',
+            'plain_text': '这一季的节奏比上一季稳。',
+            'text': {'content': '这一季的节奏比上一季稳。'},
+          },
         ],
       },
       '长评': {
@@ -141,6 +149,7 @@ Map<String, dynamic> _notionPage({
         'rich_text': [
           {
             'type': 'text',
+            'plain_text': '画面稳定，节奏舒服，适合一次看完。',
             'text': {'content': '画面稳定，节奏舒服，适合一次看完。'},
           },
         ],
@@ -156,6 +165,7 @@ Map<String, dynamic> _notionPage({
         'rich_text': [
           {
             'type': 'text',
+            'plain_text': bangumiId?.toString() ?? '',
             'text': {'content': bangumiId?.toString() ?? ''},
           },
         ],

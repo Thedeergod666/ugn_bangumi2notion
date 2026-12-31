@@ -20,6 +20,10 @@
 - 刷新按钮在 AppBar，加载中禁用，避免并发拉取。
 
 **问题 1（优先级高）**：+1 会同时回写 Notion 与 Bangumi，catch 分支只弹一句"更新失败，请稍后重试"，**没说明是哪一侧失败、也没给重试入口**——用户只能猜，也不能只重试失败的那一侧。
+（核查与修复记录：放送页与安利页的"最近追番"两处都存在这个毛病。2026-12-31 两侧都已改成
+把失败记进结果对象（`bangumiSyncError`），界面说清是哪一侧没同步，并给出只重试这一侧的口子，
+重试不会让进度多加一次；自动化测试见 `test/features/airing_calendar/calendar_watch_sync_test.dart`
+与 `test/features/dashboard/recommendation_watch_sync_test.dart`。）
 
 ## 2. 今日安利（/recommendation）
 
