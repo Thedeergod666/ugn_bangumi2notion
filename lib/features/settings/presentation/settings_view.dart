@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/theme/mapping_theme_extension.dart';
 import '../../../core/widgets/app_state_view.dart';
 
 class SettingsViewState {
@@ -73,20 +74,20 @@ class SettingsView extends StatelessWidget {
         _sectionTitle(context, '账号与同步'),
         _buildBangumiCard(context),
         if (state.errorMessage != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             state.errorMessage!,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
         if (state.successMessage != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             state.successMessage!,
             style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.card),
         _sectionTitle(context, '数据与外观'),
         _buildGroup(
           context,
@@ -123,7 +124,7 @@ class SettingsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.card),
         _sectionTitle(context, '开发者'),
         _buildGroup(
           context,
@@ -136,7 +137,7 @@ class SettingsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           '请在 Bangumi 开发者后台登记该回调地址，授权时将通过本地回调接收 code。',
           style: TextStyle(
@@ -152,15 +153,19 @@ class SettingsView extends StatelessWidget {
     final hasToken = state.bangumiHasToken;
     final isValid = state.bangumiTokenValid;
     final statusText = hasToken ? (isValid ? '已登录' : 'Token 无效/过期') : '未登录';
+    // 状态色走主题语义色，不在页面里写死绿/橙。
+    final mappingExt = Theme.of(context).extension<MappingThemeExtension>();
     final statusColor = isValid
-        ? Colors.green
-        : (hasToken ? Colors.orange : Theme.of(context).disabledColor);
+        ? (mappingExt?.configuredColor ?? Theme.of(context).colorScheme.primary)
+        : (hasToken
+            ? (mappingExt?.warningColor ?? Theme.of(context).colorScheme.error)
+            : Theme.of(context).disabledColor);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Material(
       color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Column(
@@ -191,7 +196,12 @@ class SettingsView extends StatelessWidget {
           ),
           Divider(height: 1, color: colorScheme.outlineVariant),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
+            ),
             child: Column(
               children: [
                 Row(
@@ -210,7 +220,7 @@ class SettingsView extends StatelessWidget {
                         label: const Text('登录/授权'),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.md),
                     OutlinedButton.icon(
                       onPressed:
                           (state.isSaving || !state.bangumiHasToken)
@@ -221,7 +231,7 @@ class SettingsView extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   '点击授权将打开系统浏览器，完成登录后会回调到本地地址。',
                   style: TextStyle(
@@ -246,11 +256,14 @@ class SettingsView extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.md,
+          horizontal: AppSpacing.lg,
+        ),
         child: Row(
           children: [
             const Icon(Icons.link_rounded, size: 18),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +275,7 @@ class SettingsView extends StatelessWidget {
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     value,
                     style: const TextStyle(
@@ -292,7 +305,7 @@ class SettingsView extends StatelessWidget {
     return Material(
       color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Column(children: _addDividers(context, tiles)),
@@ -328,7 +341,7 @@ class SettingsView extends StatelessWidget {
 
   Widget _sectionTitle(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
         style: Theme.of(context)
