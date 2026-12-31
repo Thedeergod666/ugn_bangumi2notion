@@ -205,7 +205,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
 
   Widget _buildBody(BuildContext context, RecommendationViewModel model) {
     if (model.isLoading) {
-      return const AppStateView.loading();
+      return const AppStateView.skeleton();
     }
 
     if (model.configurationMessage != null) {

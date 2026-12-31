@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_state_view.dart';
 
 class SettingsViewState {
@@ -67,7 +68,7 @@ class SettingsView extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         _sectionTitle(context, '账号与同步'),
         _buildBangumiCard(context),

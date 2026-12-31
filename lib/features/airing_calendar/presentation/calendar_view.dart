@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/content_module_theme_extension.dart';
 import '../../../core/widgets/episode_badge.dart';
 import '../../../core/widgets/progress_segments_bar.dart';
@@ -78,7 +79,7 @@ class CalendarView extends StatelessWidget {
   Widget build(BuildContext context) {
     final selectedItems = state.selectedItems;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         if (!state.notionConfigured) _buildNoticeBanner(context),
         if (state.notionConfigured) ...[

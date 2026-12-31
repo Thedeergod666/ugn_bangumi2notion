@@ -62,7 +62,7 @@ class _CalendarPageBody extends StatelessWidget {
     AppSettings settings,
   ) {
     if (model.isLoading) {
-      return const AppStateView.loading();
+      return const AppStateView.skeleton();
     }
 
     if (model.errorMessage != null) {

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/content_module_theme_extension.dart';
 import '../../../core/widgets/progress_segments_bar.dart';
 import '../../../core/widgets/view_mode_toggle.dart';
@@ -131,7 +132,7 @@ class RecommendationView extends StatelessWidget {
             : GestureDetector(
                 onTap: callbacks.onToggleLongReview,
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
+                  duration: AppMotion.normal,
                   child: state.showLongReview
                       ? KeyedSubtree(
                           key: const ValueKey('review'),
@@ -168,7 +169,7 @@ class RecommendationView extends StatelessWidget {
         }
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

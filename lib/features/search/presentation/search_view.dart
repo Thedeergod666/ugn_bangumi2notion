@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/view_mode_toggle.dart';
 import '../../../models/bangumi_models.dart';
@@ -79,7 +80,7 @@ class SearchView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tapRegionGroupId = state.controller;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

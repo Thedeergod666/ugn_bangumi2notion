@@ -40,12 +40,17 @@ Widget _gallery(ThemeData theme) {
     home: Scaffold(
       body: SizedBox(
         width: 900,
-        height: 760,
+        height: 1000,
         child: Column(
           children: [
             StaleCacheBanner(
               cacheDate: '2026-12-30',
               onRefresh: () {},
+            ),
+            const Divider(height: 1),
+            SizedBox(
+              height: 300,
+              child: AppStateView.skeleton(itemCount: 2),
             ),
             const Divider(height: 1),
             SizedBox(
@@ -116,7 +121,7 @@ void main() {
     await tester.runAsync(() => loadFonts('MaterialIcons', [
       '/home/user/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]));
-    tester.view.physicalSize = const Size(1800, 1520);
+    tester.view.physicalSize = const Size(1800, 2000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -137,7 +142,7 @@ void main() {
     await tester.runAsync(() => loadFonts('MaterialIcons', [
       '/home/user/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]));
-    tester.view.physicalSize = const Size(1800, 1520);
+    tester.view.physicalSize = const Size(1800, 2000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 

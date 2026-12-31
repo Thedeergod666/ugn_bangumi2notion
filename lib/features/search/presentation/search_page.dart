@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_services.dart';
 import '../../../app/app_settings.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/navigation_shell.dart';
 import '../../detail/presentation/detail_page.dart';
 import '../providers/search_view_model.dart';
@@ -40,7 +41,7 @@ class _SearchPageState extends State<SearchPage> {
         }
         return;
       }
-      _hideHintsTimer = Timer(const Duration(milliseconds: 120), () {
+      _hideHintsTimer = Timer(AppMotion.fast, () {
         if (!mounted || _searchFocusNode.hasFocus) return;
         setState(() => _showHints = false);
       });
