@@ -41,10 +41,21 @@
 
 | Token | 值 | 用在哪 |
 | --- | --- | --- |
-| `AppSpacing.xs / sm / md / lg / xl / xxl` | 4 / 8 / 12 / 16 / 24 / 32 | 图标与文字 8-12；页面内边距 16；卡片内 20-24；区块间距 20-32 |
-| `AppRadius.row / panel / card / sheet / pill` | 10 / 14 / 20 / 24 / 999 | 列表行 10；面板 14；卡片 20；内容区包裹 24；胶囊 999 |
+| `AppSpacing.xs / sm / md / lg` | 4 / 8 / 12 / 16 | 图标与文字 8-12；页面内边距 16 |
+| `AppSpacing.card` | 20 | 卡片内 20-24 |
+| `AppSpacing.xl / xxl` | 24 / 32 | 区块间距 20-32；弹层 24 |
+| `AppRadius.tiny / chip` | 6 / 8 | 小徽标 6；胶囊标签、图标底板 8 |
+| `AppRadius.row / tag / panel` | 10 / 12 / 14 | 列表行 10；标签 12；面板 14 |
+| `AppRadius.block / large / card` | 16 / 18 / 20 | 区块包裹 16；主题大圆角 18；卡片 20 |
+| `AppRadius.sheet / pill` | 24 / 999 | 底部弹层、内容区宽屏包裹 24；胶囊 999 |
 
-主题内已有圆角：`KazumiTheme` 大圆角 18、`MappingThemeExtension.panelRadius` 14、`rowRadius` 10，与 Token 对齐，不要各写各的。
+主题圆角与 Token 同源：`KazumiTheme` 的大圆角取 `AppRadius.large`、`MappingThemeExtension.panelRadius` 取 `AppRadius.panel`、`rowRadius` 取 `AppRadius.row`，不要各写各的。
+
+**取值规则**
+
+- 结构性的间距（页面内边距、卡片内边距、区块间距、行间距）一律从 `AppSpacing` 取，且必须落在 4 / 8 / 12 / 16 / 20 / 24 / 32 这条阶梯上；阶梯外的旧值（如 14、10）按语义就近归位（页面与卡片内边距归 16，组件内的小间隙归 8）。
+- 圆角一律从 `AppRadius` 取，阶梯为 6 / 8 / 10 / 12 / 14 / 16 / 18 / 20 / 24 / 999。
+- 例外：组件内部的像素级微调（1px 描边、1-2px 缝隙、图标与文字的贴合偏移）保留裸值，因为它们对齐的是像素网格而不是间距阶梯。
 
 ## 4. 断点与布局
 
