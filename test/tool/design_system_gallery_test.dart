@@ -8,6 +8,7 @@ import 'package:flutter_utools/core/theme/kazumi_theme.dart';
 import 'package:flutter_utools/core/widgets/app_state_view.dart';
 import 'package:flutter_utools/core/widgets/episode_badge.dart';
 import 'package:flutter_utools/core/widgets/progress_segments_bar.dart';
+import 'package:flutter_utools/core/widgets/stale_cache_banner.dart';
 
 /// 加载真实字体（必须在 tester.runAsync 里，否则会挂住）。
 Future<void> loadFonts(String family, List<String> paths) async {
@@ -39,11 +40,24 @@ Widget _gallery(ThemeData theme) {
     home: Scaffold(
       body: SizedBox(
         width: 900,
-        height: 520,
+        height: 760,
         child: Column(
           children: [
+            StaleCacheBanner(
+              cacheDate: '2026-12-30',
+              onRefresh: () {},
+            ),
+            const Divider(height: 1),
             SizedBox(
-              height: 260,
+              height: 215,
+              child: AppStateView.message(
+                icon: Icons.search_off,
+                title: '没有找到匹配的条目，换个关键词试试',
+              ),
+            ),
+            const Divider(height: 1),
+            SizedBox(
+              height: 215,
               child: AppStateView.message(
                 icon: Icons.error_outline,
                 title: '加载放送数据失败',
@@ -102,7 +116,7 @@ void main() {
     await tester.runAsync(() => loadFonts('MaterialIcons', [
       '/home/user/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]));
-    tester.view.physicalSize = const Size(1800, 1040);
+    tester.view.physicalSize = const Size(1800, 1520);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 
@@ -123,7 +137,7 @@ void main() {
     await tester.runAsync(() => loadFonts('MaterialIcons', [
       '/home/user/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     ]));
-    tester.view.physicalSize = const Size(1800, 1040);
+    tester.view.physicalSize = const Size(1800, 1520);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
 

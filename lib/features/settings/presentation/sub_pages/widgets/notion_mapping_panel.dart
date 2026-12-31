@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/widgets/app_state_view.dart';
 import '../../../../../models/mapping_config.dart';
 import '../../../../../models/notion_models.dart';
 
@@ -28,11 +29,14 @@ class NotionMappingPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     if (!isConfigured) {
-      return const Center(child: Text('请先在设置页面配置 Notion Token 和 Database ID'));
+      return const AppStateView.message(
+        icon: Icons.settings_suggest,
+        title: '请先在设置页面配置 Notion Token 和 Database ID',
+      );
     }
 
     return LayoutBuilder(

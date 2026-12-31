@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_state_view.dart';
 import '../../../models/bangumi_models.dart';
 
 part 'detail_page_sections.dart';
@@ -66,7 +67,7 @@ class DetailView extends StatelessWidget with _DetailPageSections {
   Widget build(BuildContext context) {
     if (state.isLoading) {
       return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: AppStateView.loading(),
       );
     }
 

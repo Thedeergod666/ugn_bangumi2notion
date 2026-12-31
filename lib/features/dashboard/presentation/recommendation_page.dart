@@ -8,6 +8,7 @@ import '../../../app/app_settings.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/copy_text_feedback.dart';
 import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/stale_cache_banner.dart';
 import '../../../core/widgets/error_detail_dialog.dart';
 import '../../../core/widgets/navigation_shell.dart';
 import '../../../models/notion_models.dart';
@@ -186,7 +187,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
             child: Column(
               children: [
                 if (model.staleCacheDate != null)
-                  _StaleCacheBanner(
+                  StaleCacheBanner(
                     cacheDate: model.staleCacheDate!,
                     onRefresh: () => model.load(
                       context.read<AppSettings>(),
@@ -371,49 +372,3 @@ class _RecommendationPageState extends State<RecommendationPage> {
 
 }
 
-/// 过期缓存提示：这份推荐不是今天的，要说清楚并给重新拉取的入口。
-class _StaleCacheBanner extends StatelessWidget {
-  const _StaleCacheBanner({
-    required this.cacheDate,
-    required this.onRefresh,
-  });
-
-  final String cacheDate;
-  final VoidCallback onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.history,
-              size: 18,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                '这份推荐来自 $cacheDate 的缓存，今天的还没拉到',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: onRefresh,
-              child: const Text('刷新'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
