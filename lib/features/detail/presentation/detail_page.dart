@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app_services.dart';
 import '../../../app/app_settings.dart';
+import '../../../core/theme/mapping_theme_extension.dart';
 import '../../../core/widgets/error_detail_dialog.dart';
 import '../providers/detail_view_model.dart';
 import 'detail_view.dart';
@@ -246,8 +247,13 @@ class _DetailPageState extends State<DetailPage> {
                       _buildDialogSectionTitle('目标定位'),
                       if (isUpdateMode)
                         ListTile(
-                          leading: const Icon(Icons.check_circle,
-                              color: Colors.green),
+                          leading: Icon(
+                            Icons.check_circle,
+                            color: Theme.of(context)
+                                    .extension<MappingThemeExtension>()
+                                    ?.configuredColor ??
+                                Theme.of(context).colorScheme.primary,
+                          ),
                           title: const Text('已关联 Notion 页面'),
                           subtitle:
                               Text('ID: ${existingPageId.substring(0, 8)}...'),
@@ -322,9 +328,13 @@ class _DetailPageState extends State<DetailPage> {
                         children: [
                           _buildDialogSectionTitle('字段更新选择'),
                           const SizedBox(width: 8),
-                          const Text(
+                          Text(
                             'Bangumi 字段名对应 Notion 字段名',
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color:
+                                  Theme.of(context).colorScheme.onSurfaceVariant,
+                            ),
                           ),
                           const Spacer(),
                           TextButton(
@@ -400,8 +410,13 @@ class _DetailPageState extends State<DetailPage> {
                         ],
                       ),
                       if (topTags.isEmpty)
-                        const Text('暂无标签',
-                            style: TextStyle(fontSize: 12, color: Colors.grey))
+                        Text(
+                          '暂无标签',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ),
+                        )
                       else
                         AbsorbPointer(
                           absorbing: !selectedFields.contains('tags'),

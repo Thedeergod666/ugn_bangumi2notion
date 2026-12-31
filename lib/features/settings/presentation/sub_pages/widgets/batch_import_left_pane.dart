@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../providers/batch_binding_ui_models.dart';
 
 class BatchImportLeftPane extends StatelessWidget {
@@ -166,10 +167,14 @@ class _LeftItemCard extends StatelessWidget {
       BatchItemStatus.conflict => '冲突',
     };
 
+    // 状态色统一走主题语义色，不在组件里写死绿/橙。
+    final mappingExt = Theme.of(context).extension<MappingThemeExtension>();
     final statusColor = switch (item.status) {
       BatchItemStatus.pending => colorScheme.error,
-      BatchItemStatus.bound => Colors.green,
-      BatchItemStatus.conflict => Colors.orange,
+      BatchItemStatus.bound =>
+        mappingExt?.configuredColor ?? colorScheme.primary,
+      BatchItemStatus.conflict =>
+        mappingExt?.warningColor ?? colorScheme.tertiary,
     };
 
     return InkWell(

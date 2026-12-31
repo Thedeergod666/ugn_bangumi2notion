@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../../../models/bangumi_models.dart';
 import '../../../providers/batch_binding_ui_models.dart';
 
@@ -386,8 +387,15 @@ class _CandidateCard extends StatelessWidget {
                         text: match.item.score > 0
                             ? 'bgm ${match.item.score.toStringAsFixed(1)}'
                             : 'bgm -',
-                        backgroundColor: Colors.amber.withValues(alpha: 0.2),
-                        textColor: Colors.amber.shade800,
+                        backgroundColor: (Theme.of(context)
+                                .extension<MappingThemeExtension>()
+                                ?.warningColor ??
+                            Theme.of(context).colorScheme.tertiary)
+                            .withValues(alpha: 0.2),
+                        textColor: Theme.of(context)
+                                .extension<MappingThemeExtension>()
+                                ?.warningColor ??
+                            Theme.of(context).colorScheme.tertiary,
                       ),
                       _TinyChip(
                         text: matchLevelText(match.level),
