@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../app/app_settings.dart';
 import '../../../core/utils/copy_text_feedback.dart';
+import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/error_detail_dialog.dart';
 import '../../../core/widgets/navigation_shell.dart';
 import '../../../models/notion_models.dart';
@@ -190,13 +191,12 @@ class _RecommendationPageState extends State<RecommendationPage> {
 
   Widget _buildBody(BuildContext context, RecommendationViewModel model) {
     if (model.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     if (model.configurationMessage != null) {
       final route = model.configurationRoute;
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.settings_suggest,
         title: model.configurationMessage!,
         actionLabel: route == '/mapping' ? '去映射配置' : '去设置',
@@ -207,8 +207,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.errorMessage != null) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.error_outline,
         title: model.errorMessage!,
         actionLabel: '重试',
@@ -232,8 +231,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.emptyMessage != null) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.inbox_outlined,
         title: model.emptyMessage!,
         actionLabel: '刷新',
@@ -247,8 +245,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.dailyCandidates.isEmpty || model.heroIndices.isEmpty) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.inbox_outlined,
         title: '暂无推荐内容',
         actionLabel: '刷新',
@@ -359,54 +356,4 @@ class _RecommendationPageState extends State<RecommendationPage> {
     return RecommendationView(state: viewState, callbacks: callbacks);
   }
 
-  Widget _buildCenteredMessage(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    String? actionLabel,
-    VoidCallback? onAction,
-    String? secondaryLabel,
-    VoidCallback? onSecondaryAction,
-  }) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon,
-                  size: 48, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  if (actionLabel != null)
-                    FilledButton.icon(
-                      onPressed: onAction,
-                      icon: const Icon(Icons.refresh),
-                      label: Text(actionLabel),
-                    ),
-                  if (secondaryLabel != null)
-                    OutlinedButton(
-                      onPressed: onSecondaryAction,
-                      child: Text(secondaryLabel),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../app/app_services.dart';
 import '../../../app/app_settings.dart';
 import '../../../core/utils/copy_text_feedback.dart';
+import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/navigation_shell.dart';
 import '../../../core/widgets/undo_snack_bar.dart';
 import '../../../models/bangumi_models.dart';
@@ -60,12 +61,11 @@ class _CalendarPageBody extends StatelessWidget {
     AppSettings settings,
   ) {
     if (model.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     if (model.errorMessage != null) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.error_outline,
         title: model.errorMessage!,
         actionLabel: '重试',
@@ -74,8 +74,7 @@ class _CalendarPageBody extends StatelessWidget {
     }
 
     if (model.days.isEmpty) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.inbox_outlined,
         title: '暂无放送数据',
         actionLabel: '刷新',
@@ -145,47 +144,6 @@ class _CalendarPageBody extends StatelessWidget {
     );
 
     return CalendarView(state: viewState, callbacks: callbacks);
-  }
-
-  Widget _buildCenteredMessage(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    String? actionLabel,
-    VoidCallback? onAction,
-  }) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 48,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (actionLabel != null) ...[
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: onAction,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(actionLabel),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Future<void> _handleIncrement(

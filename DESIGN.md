@@ -1,0 +1,105 @@
+# 悠gn追番助手 · 设计基线（DESIGN.md）
+
+> 本文是 oil-ui 的输入底稿，也是 oil-frontend 落地样式与组件时的准绳。
+> 要改视觉，先改这里，再改代码；代码与本文冲突时，以本文为准并同步修代码。
+
+## 设计北极星
+
+**桌面端为主的追番控制台**：一屏之内看清「今天该追什么、追到哪、要不要 +1」，所有高频动作用一次点击完成。
+
+风格取向：Material 3 打底 + 自有主题层。Material 负责控件行为与无障碍，Kazumi 主题负责配色、圆角、面板与卡片质感。整体安静、信息密、克制——不做装饰性大图，不做炫技动画。
+
+## 1. 色彩
+
+| 用途 | 取值来源 |
+| --- | --- |
+| 主题种子（用户可换 9 套，外观设置页） | `KazumiTheme.seeds`：默认 #5ABF9B、青 #4DB6AC、蓝 #4A90E2、靛 #5C6BC0、紫 #8E7CCF、粉 #E573B9、黄 #F6C453、橙 #F39C5E、深橙 #E66A2E |
+| 页面背景（渐变） | `MappingThemeExtension.pageBgTop / pageBgBottom` |
+| 面板与卡片 | `MappingThemeExtension.panelColor`、`ContentModuleThemeExtension.containerColor` |
+| 状态语义色 | `MappingThemeExtension.configuredColor` #00B879、`warningColor` #E2A700、`errorColor` #E05353 |
+| 追番徽标 | `ContentModuleThemeExtension.badgeColor` / `badgeTextColor` |
+| 进度三段 | `ContentModuleThemeExtension.progressWatchedColor / progressUpdatedColor / progressRemainingColor` |
+| 深色中性色阶（OLED） | `KazumiTheme` 的 OLED 分支，仅改中性色，不动语义色 |
+
+规则：
+
+- 页面与组件里**不再写死颜色**，一律取 `ColorScheme` 或对应 `ThemeExtension`；写死值只允许出现在 `lib/core/theme/` 内。
+- 状态语义色只表达「已配置 / 警告 / 错误」三件事，不当装饰色使用。
+- 深浅色都由同一 seed 派生；OLED 模式只调中性色阶，保证两种模式下的对比度一致。
+
+## 2. 字体与排版
+
+- 正文：Noto Sans SC（google_fonts，运行时联网；离线回退系统字体，设置页可切系统字体）。
+- 层级：
+  - `titleLarge` — 页面标题（AppBar）
+  - `titleMedium` — 区块标题、状态页标题
+  - `bodyMedium` — 正文与说明
+  - `labelSmall` / `labelMedium` — 徽标、计数、次要说明
+- 关键数字（评分、进度、计数）用 w600/w700，不用斜体、不用彩色强调。
+
+## 3. 间距与圆角（Token）
+
+| Token | 值 | 用在哪 |
+| --- | --- | --- |
+| `AppSpacing.xs / sm / md / lg / xl / xxl` | 4 / 8 / 12 / 16 / 24 / 32 | 图标与文字 8-12；页面内边距 16；卡片内 20-24；区块间距 20-32 |
+| `AppRadius.row / panel / card / sheet / pill` | 10 / 14 / 20 / 24 / 999 | 列表行 10；面板 14；卡片 20；内容区包裹 24；胶囊 999 |
+
+主题内已有圆角：`KazumiTheme` 大圆角 18、`MappingThemeExtension.panelRadius` 14、`rowRadius` 10，与 Token 对齐，不要各写各的。
+
+## 4. 断点与布局
+
+以代码为准（`lib/core/layout/breakpoints.dart`）：
+
+| 宽度 | 布局 |
+| --- | --- |
+| < 600（narrow） | 底部 `NavigationBar`；内容区无圆角无阴影；桌面系统标题栏时隐藏 AppBar |
+| 600-840（medium） | `NavigationRail` 收起态（88px） |
+| ≥ 840（wide） | `NavigationRail` 展开态（240px）+ 底部浅色/深色切换 |
+
+内容区宽屏带 24 圆角 + 阴影包裹，窄屏直接铺满。
+
+> 旧文档 `docs/product_refactor.md` 写的 720/1100 断点与代码不符，以本文为准。
+
+## 5. 状态与空态（统一走 AppStateView）
+
+- `AppStateView.loading()`：转圈，可选一句说明。
+- `AppStateView.message()`：图标（48）+ 标题 + 主行动（`FilledButton.icon`）+ 可选次行动（`OutlinedButton`）。
+
+规则：
+
+- 每个页面的加载 / 空 / 错 / 未配置都走 `AppStateView`，页面里不各写一套居中提示。
+- 主行动默认是"刷新/重试"；配置缺失时主行动改成"去设置/去映射"，并指向对应路由。
+- 错误态可带次行动"查看详情"，复用 `ErrorDetailDialog` 展示错误与堆栈。
+- 文案说清「发生了什么 + 下一步能做什么」，不写"出错了"这类没信息量的句子。
+
+## 6. 共享组件清单（`lib/core/widgets/`）
+
+`navigation_shell`（壳与导航）、`app_state_view`（加载/空/错）、`episode_badge`（追番徽标）、`progress_segments_bar`（进度三段）、`view_mode_toggle`（列表/画廊切换）、`undo_snack_bar`（带撤销的提示）、`error_detail_dialog`（错误详情）、`sidebar_recommendation_card`（侧栏推荐卡，暂未启用）。
+
+新增的可复用视图放这里；只在单个页面用、且行为稳定的才留在页面内。
+
+## 7. 动效
+
+| Token | 时长 | 用在哪 |
+| --- | --- | --- |
+| `AppMotion.fast` | 120ms | 按下、悬停等即时反馈 |
+| `AppMotion.normal` | 200ms | 状态切换、列表项出现 |
+| `AppMotion.slow` | 320ms | 大面积出场、卡片展开 |
+
+不做装饰性连续动画；列表滚动不做自定义视差。
+
+## 8. 验收方式（Flutter 专用）
+
+浏览器截图在这个项目里不适用（Flutter 不是 DOM，且构建机无 Chrome）。改用：
+
+1. `flutter analyze` 必须 0 error；
+2. `flutter test` 不得新增失败（现有基线见 `docs/ux/flows.md` 末尾）；
+3. 视觉改动用 widget 测试 `--update-goldens` 出 PNG 人工/看图复核，见 `test/tool/`。
+
+出图时的两个坑：加载字体必须包在 `tester.runAsync()` 里；主题测试要用 `useSystemFont: true`，否则 google_fonts 会尝试联网取字体而挂住。
+
+## 9. 文档冲突与取舍
+
+- `docs/Kazumi UI 实现产品需求文档 (PRD).md` 是参考 Kazumi 产品的旧稿，只当灵感，不作为本项目规范。
+- `docs/product_refactor.md` 的断点与部分页面描述已过时，以本文与代码为准。
+- `docs/plans/` 下的历史方案保留作决策记录，不回改。
