@@ -63,6 +63,7 @@
 ## 5. 状态与空态（统一走 AppStateView）
 
 - `AppStateView.loading()`：转圈，可选一句说明。
+- `AppStateView.skeleton(itemCount: n)`：骨架占位，加载时先占住版面（放送页与今日安利页用这个，内容出现时不整页跳动）。
 - `AppStateView.message()`：图标（48）+ 标题 + 主行动（`FilledButton.icon`）+ 可选次行动（`OutlinedButton`）。
 
 规则：
