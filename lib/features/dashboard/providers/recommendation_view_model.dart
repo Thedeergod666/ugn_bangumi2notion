@@ -841,17 +841,22 @@ class RecommendationViewModel extends ChangeNotifier {
       message: _recentMessage,
     );
 
+    String? bangumiSyncError;
+    int? bangumiSubjectId;
     if (_bangumiToken.isNotEmpty && entry.bangumiId != null) {
       final subjectId = int.tryParse(entry.bangumiId ?? '');
       if (subjectId != null && subjectId > 0) {
+        bangumiSubjectId = subjectId;
         try {
           await _bangumiApi.updateEpisodeProgress(
             subjectId: subjectId,
             watchedEpisodes: nextWatched,
             accessToken: _bangumiToken,
           );
-        } catch (_) {
-          // ignore sync failures
+        } catch (error) {
+          // Notion 已经写成功，这里只记录 Bangumi 侧失败：界面要说清哪一侧没同步，
+          // 并提供只重试这一侧的口子，不静默吞掉。
+          bangumiSyncError = error.toString();
         }
       }
     }
@@ -862,7 +867,28 @@ class RecommendationViewModel extends ChangeNotifier {
       newWatched: nextWatched,
       oldLastWatchedAt: previousWatchedAt,
       newLastWatchedAt: now,
+      bangumiSubjectId: bangumiSubjectId,
+      bangumiSyncError: bangumiSyncError,
     );
+  }
+
+  /// 把已经写进 Notion 的进度补同步到 Bangumi。
+  ///
+  /// 不动 Notion 进度，只补另一侧；失败方可单独重试，进度不会多加一次。
+  Future<bool> retryBangumiSync(RecentWatchUpdateResult result) async {
+    final token = _bangumiToken;
+    final subjectId = result.bangumiSubjectId;
+    if (token.isEmpty || subjectId == null || subjectId <= 0) return false;
+    try {
+      await _bangumiApi.updateEpisodeProgress(
+        subjectId: subjectId,
+        watchedEpisodes: result.newWatched,
+        accessToken: token,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> revertRecentWatch(RecentWatchUpdateResult result) async {
@@ -1306,11 +1332,19 @@ class RecentWatchUpdateResult {
   final DateTime? oldLastWatchedAt;
   final DateTime? newLastWatchedAt;
 
+  /// 有 Bangumi 侧可同步时记录条目对应的 subjectId，重试时用它。
+  final int? bangumiSubjectId;
+
+  /// Bangumi 侧同步失败时的原因；Notion 已写入成功，进度也已经是新值。
+  final String? bangumiSyncError;
+
   const RecentWatchUpdateResult({
     required this.pageId,
     required this.oldWatched,
     required this.newWatched,
     required this.oldLastWatchedAt,
     required this.newLastWatchedAt,
+    this.bangumiSubjectId,
+    this.bangumiSyncError,
   });
 }

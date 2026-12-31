@@ -125,7 +125,7 @@ class RecommendationView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: rankCard),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: AppSpacing.lg),
                   Expanded(child: reviewCard),
                 ],
               )
@@ -152,7 +152,7 @@ class RecommendationView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(flex: 6, child: leftPanel),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.lg),
                 Expanded(flex: 4, child: rightPanel),
               ],
             ),
@@ -162,7 +162,7 @@ class RecommendationView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               leftPanel,
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               rightPanel,
             ],
           );
@@ -179,11 +179,11 @@ class RecommendationView extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               _buildNotionSearchBar(context),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               heroContent,
-              const SizedBox(height: 20),
+              const SizedBox(height: AppSpacing.card),
               _buildRecentSection(context),
             ],
           ),
@@ -209,7 +209,7 @@ class RecommendationView extends StatelessWidget {
               onSubmitted: callbacks.onNotionSearch,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           FilledButton(
             onPressed: () => callbacks.onNotionSearch(
               state.notionSearchController.text,
@@ -218,7 +218,10 @@ class RecommendationView extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
     );
   }
 
@@ -236,11 +239,11 @@ class RecommendationView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Flexible(flex: 4, child: cover),
-                const SizedBox(width: 16),
+                const SizedBox(width: AppSpacing.lg),
                 Expanded(
                   flex: 6,
                   child: Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(AppSpacing.lg),
                     child: info,
                   ),
                 ),
@@ -252,7 +255,7 @@ class RecommendationView extends StatelessWidget {
             children: [
               cover,
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: info,
               ),
             ],
@@ -261,7 +264,7 @@ class RecommendationView extends StatelessWidget {
     return Material(
       color: colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         side: BorderSide(color: colorScheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
@@ -326,11 +329,11 @@ class RecommendationView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (state.showRatings)
           Wrap(
-            spacing: 12,
-            runSpacing: 8,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.sm,
             children: [
               _pill(context, 'Yougn', yougnScore?.toStringAsFixed(1) ?? '-'),
               _pill(
@@ -339,14 +342,14 @@ class RecommendationView extends StatelessWidget {
             ],
           ),
         if (tags.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: tags.take(12).map((t) => _tag(context, t)).toList(),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Text(
           shortReview.isEmpty ? '暂无短评' : shortReview,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -363,10 +366,10 @@ class RecommendationView extends StatelessWidget {
   Widget _pill(BuildContext context, String label, String value) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Text(
@@ -382,10 +385,10 @@ class RecommendationView extends StatelessWidget {
   Widget _tag(BuildContext context, String tag) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(tag, style: Theme.of(context).textTheme.labelSmall),
     );
@@ -400,12 +403,12 @@ class RecommendationView extends StatelessWidget {
     Widget body;
     if (state.isStatsLoading) {
       body = const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Center(child: CircularProgressIndicator()),
       );
     } else if (bins.isEmpty || total == 0) {
       body = Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Text(
           '暂无评分分布数据',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -435,7 +438,7 @@ class RecommendationView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildPanelHeader(context, title: '排名分布', hint: hint),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           body,
         ],
       ),
@@ -459,7 +462,7 @@ class RecommendationView extends StatelessWidget {
         );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
       child: Row(
         children: [
           SizedBox(width: 60, child: Text(bin.label, style: labelStyle)),
@@ -468,7 +471,7 @@ class RecommendationView extends StatelessWidget {
               height: 8,
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -477,14 +480,14 @@ class RecommendationView extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: barColor,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           SizedBox(
             width: 84,
             child: Text(
@@ -522,7 +525,7 @@ class RecommendationView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildPanelHeader(context, title: '长评', hint: hint),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(displayText, style: textStyle),
         ],
       ),
@@ -562,10 +565,10 @@ class RecommendationView extends StatelessWidget {
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: padding ?? const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: child,
@@ -602,7 +605,7 @@ class RecommendationView extends StatelessWidget {
                     compact: true,
                     onChanged: callbacks.onRecentViewModeChanged,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   if (state.isRecentLoading)
                     SizedBox(
                       width: 18,
@@ -615,7 +618,7 @@ class RecommendationView extends StatelessWidget {
                 ],
               ),
               if (state.recentMessage != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   state.recentMessage!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
@@ -623,7 +626,7 @@ class RecommendationView extends StatelessWidget {
                       ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               _buildRecentRow(
                 context,
                 label: '在看',
@@ -632,7 +635,7 @@ class RecommendationView extends StatelessWidget {
                 viewMode: viewMode,
                 layout: layout,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpacing.lg),
               _buildRecentRow(
                 context,
                 label: '已看',
@@ -676,13 +679,13 @@ class RecommendationView extends StatelessWidget {
                 fontWeight: FontWeight.w600,
               ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (viewMode == 'list')
           Column(
             children: [
               for (final entry in items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _buildRecentCard(
                     context,
                     entry: entry,
@@ -699,7 +702,7 @@ class RecommendationView extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: items.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
               itemBuilder: (context, index) {
                 final entry = items[index];
                 return _buildRecentCard(
@@ -801,7 +804,7 @@ class RecommendationView extends StatelessWidget {
               color: moduleTheme.primaryTextColor,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             '最近观看 $lastWatchedText',
             maxLines: 1,
@@ -810,7 +813,7 @@ class RecommendationView extends StatelessWidget {
               color: moduleTheme.primaryTextColor,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           ProgressSegmentsBar(
             watched: watched,
             updated: updated,
@@ -820,7 +823,7 @@ class RecommendationView extends StatelessWidget {
             remainingColor: moduleTheme.progressRemainingColor,
             height: isList ? 10 : 8,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             progressLabel,
             maxLines: 1,
@@ -831,7 +834,7 @@ class RecommendationView extends StatelessWidget {
             ),
           ),
           if (!isWatching && entry.lastWatchedAt != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               '最后观看 ${_formatRecentMoment(entry.lastWatchedAt)}',
               maxLines: 1,
@@ -858,10 +861,10 @@ class RecommendationView extends StatelessWidget {
               color: moduleTheme.primaryTextColor,
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
             children: metaChips,
           ),
         ],
@@ -871,7 +874,7 @@ class RecommendationView extends StatelessWidget {
     final surface = Material(
       color: moduleTheme.containerColor,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         side: BorderSide(color: moduleTheme.borderColor),
       ),
       clipBehavior: Clip.antiAlias,
@@ -894,13 +897,13 @@ class RecommendationView extends StatelessWidget {
                               width: layout.coverWidth,
                               height: layout.coverHeight,
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.md),
                             Expanded(child: titleBlock()),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: AppSpacing.md),
                             action,
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         progressBlock(),
                       ],
                     )
@@ -913,11 +916,11 @@ class RecommendationView extends StatelessWidget {
                           width: layout.coverWidth,
                           height: layout.coverHeight,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(flex: 4, child: titleBlock()),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpacing.lg),
                         Expanded(flex: 5, child: progressBlock()),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: AppSpacing.lg),
                         SizedBox(
                           width: 72,
                           child: Align(
@@ -939,13 +942,13 @@ class RecommendationView extends StatelessWidget {
                           width: layout.coverWidth,
                           height: layout.coverHeight,
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: AppSpacing.md),
                         Expanded(child: titleBlock()),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                         action,
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     progressBlock(),
                   ],
                 ),
@@ -991,13 +994,13 @@ class RecommendationView extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.row),
         ),
         child: const Icon(Icons.image_outlined, size: 28),
       );
     }
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(AppRadius.row),
       child: Image.network(
         url,
         width: width,
@@ -1042,7 +1045,7 @@ class _RecentModuleLayout {
         actionSize: 40,
         galleryWidth: 320,
         galleryHeight: 236,
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       );
     }
     if (width >= 600) {
@@ -1053,7 +1056,7 @@ class _RecentModuleLayout {
         actionSize: 40,
         galleryWidth: 296,
         galleryHeight: 228,
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
       );
     }
     return const _RecentModuleLayout(
@@ -1063,7 +1066,7 @@ class _RecentModuleLayout {
       actionSize: 40,
       galleryWidth: 280,
       galleryHeight: 220,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
     );
   }
 }
@@ -1082,10 +1085,10 @@ class _RecentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
