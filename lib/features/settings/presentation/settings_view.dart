@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_state_view.dart';
+
 class SettingsViewState {
   const SettingsViewState({
     required this.isLoading,
@@ -61,7 +63,7 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     return ListView(

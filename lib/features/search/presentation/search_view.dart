@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/view_mode_toggle.dart';
 import '../../../models/bangumi_models.dart';
 import '../../../models/notion_models.dart';
@@ -266,14 +267,20 @@ class SearchView extends StatelessWidget {
 
   Widget _buildResults(BuildContext context) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
     if (state.errorMessage != null) {
-      return Center(
-        child: Text(
-          state.errorMessage!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
+      return AppStateView.message(
+        icon: Icons.error_outline,
+        title: state.errorMessage!,
+      );
+    }
+
+    // 已经搜过、但一条都没有：说清是"没搜到"，不要留一片空白。
+    if (!state.showHints && state.items.isEmpty && state.notionItems.isEmpty) {
+      return const AppStateView.message(
+        icon: Icons.search_off,
+        title: '没有找到匹配的条目，换个关键词试试',
       );
     }
 

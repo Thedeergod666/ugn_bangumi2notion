@@ -8,6 +8,7 @@ import '../../../app/app_settings.dart';
 import '../../../core/utils/copy_text_feedback.dart';
 import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/navigation_shell.dart';
+import '../../../core/widgets/action_snack_bar.dart';
 import '../../../core/widgets/undo_snack_bar.dart';
 import '../../../models/bangumi_models.dart';
 import '../../detail/presentation/detail_page.dart';
@@ -156,7 +157,20 @@ class _CalendarPageBody extends StatelessWidget {
       if (!context.mounted) return;
       if (result == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('未配置 Notion 追番字段')),
+          const SnackBar(
+            content: Text('未配置 Notion 追番字段，或该条目还没绑定到 Notion'),
+          ),
+        );
+        return;
+      }
+      if (result.bangumiSyncError != null) {
+        // Notion 已写入成功，只有 Bangumi 没跟上：说清哪一侧没同步，
+        // 并且只重试这一侧，不会让进度再多加一次。
+        showActionSnackBar(
+          context,
+          message: 'Notion 已 +1，Bangumi 没同步上',
+          actionLabel: '重试同步',
+          onAction: () => unawaited(_retryBangumiSync(context, model, result)),
         );
         return;
       }
@@ -168,10 +182,28 @@ class _CalendarPageBody extends StatelessWidget {
       );
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('更新失败，请稍后重试')),
+      // 抛到这里的是 Notion 侧失败：本地进度没动，可以安全重试。
+      showActionSnackBar(
+        context,
+        message: 'Notion 写入失败，进度未更新',
+        actionLabel: '重试',
+        onAction: () => unawaited(_handleIncrement(context, model, subjectId)),
       );
     }
+  }
+
+  Future<void> _retryBangumiSync(
+    BuildContext context,
+    CalendarViewModel model,
+    WatchUpdateResult result,
+  ) async {
+    final synced = await model.retryBangumiSync(result);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(synced ? 'Bangumi 已同步' : 'Bangumi 仍然没同步上，请稍后再试'),
+      ),
+    );
   }
 
   Future<void> _handleCopyTitle(BuildContext context, String title) {

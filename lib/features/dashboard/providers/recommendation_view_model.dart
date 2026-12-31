@@ -77,6 +77,9 @@ class RecommendationViewModel extends ChangeNotifier {
   int? _pendingJumpIndex;
 
   String? _errorMessage;
+
+  /// 当前展示的推荐来自哪一天的缓存；非空表示这是过期缓存，界面需要提示。
+  String? _staleCacheDate;
   String? _emptyMessage;
   String? _configurationMessage;
   String? _configurationRoute;
@@ -114,6 +117,9 @@ class RecommendationViewModel extends ChangeNotifier {
   int get currentHeroIndex => _currentHeroIndex;
   bool get showLongReview => _showLongReview;
   String? get errorMessage => _errorMessage;
+
+  /// 过期缓存的日期（yyyy-mm-dd），null 表示当前展示的是今天的数据。
+  String? get staleCacheDate => _staleCacheDate;
   String? get emptyMessage => _emptyMessage;
   String? get configurationMessage => _configurationMessage;
   String? get configurationRoute => _configurationRoute;
@@ -173,6 +179,11 @@ class RecommendationViewModel extends ChangeNotifier {
         _loading = false;
         _emptyMessage = _dailyCandidates.isEmpty
             ? 'No items above ${minScore.toStringAsFixed(1)}'
+            : null;
+        // 缓存日期不是今天就是过期缓存：界面要明确说出来，别让用户把旧推荐当今天的。
+        _staleCacheDate = (cachedDaily.date != null &&
+                cachedDaily.date != _buildTodayKey())
+            ? cachedDaily.date
             : null;
       } else if (kDebugMode) {
         debugPrint('[DailyReco] cache miss');
@@ -268,6 +279,7 @@ class RecommendationViewModel extends ChangeNotifier {
       _currentHeroIndex = 0;
       _pendingJumpIndex = 0;
       _loading = false;
+      _staleCacheDate = null;
       if (candidates.isEmpty) {
         _emptyMessage = 'No items above ${minScore.toStringAsFixed(1)}';
       }
@@ -1002,6 +1014,7 @@ class RecommendationViewModel extends ChangeNotifier {
           candidates: candidates,
           indices: indices,
           currentIndex: currentIndex,
+          date: cachedDate,
         );
       }
       final recommendation = DailyRecommendation.fromJson(decoded);
@@ -1015,6 +1028,7 @@ class RecommendationViewModel extends ChangeNotifier {
         candidates: [recommendation],
         indices: const [0],
         currentIndex: 0,
+        date: cachedDate,
       );
     } catch (_) {
       return null;
@@ -1262,10 +1276,14 @@ class _RecommendationCacheData {
   final List<int> indices;
   final int currentIndex;
 
+  /// 缓存写入那天的日期，用来判断这份缓存是不是过期。
+  final String? date;
+
   const _RecommendationCacheData({
     required this.candidates,
     required this.indices,
     required this.currentIndex,
+    this.date,
   });
 }
 

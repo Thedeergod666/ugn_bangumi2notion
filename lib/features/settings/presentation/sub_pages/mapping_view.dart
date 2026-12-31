@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/mapping_theme_extension.dart';
+import '../../../../core/widgets/app_state_view.dart';
 import '../../../../models/mapping_schema.dart';
 import '../../providers/mapping_view_model.dart';
 import 'widgets/mapping_card_mobile.dart';
@@ -28,7 +29,7 @@ class MappingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (model.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     return LayoutBuilder(

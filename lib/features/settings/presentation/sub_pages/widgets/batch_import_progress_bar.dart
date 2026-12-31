@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../providers/batch_import_view_model.dart';
+
 class BatchImportProgressBar extends StatelessWidget {
   const BatchImportProgressBar({
     super.key,
@@ -55,7 +57,7 @@ class BatchImportProgressBar extends StatelessWidget {
     }
 
     final helperText = Text(
-      '当前仅扫描最近 30 条未绑定条目：左侧选条目 -> 右侧点候选绑定',
+      '当前仅扫描最近 ${BatchImportViewModel.scanLimit} 条未绑定条目：左侧选条目 -> 右侧点候选绑定',
       style: textTheme.bodySmall?.copyWith(
         color: colorScheme.onSurfaceVariant,
       ),

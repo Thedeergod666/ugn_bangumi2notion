@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'action_snack_bar.dart';
+
+/// 带撤销的提示条。
+///
+/// 用于可以安全回退的动作：先做，再给退路。
 ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
   BuildContext context, {
   required String message,
@@ -7,24 +12,11 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showUndoSnackBar(
   required VoidCallback onUndo,
   Duration duration = const Duration(seconds: 3),
 }) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-
-  return messenger.showSnackBar(
-    SnackBar(
-      duration: duration,
-      content: Row(
-        children: [
-          Expanded(child: Text(message)),
-          TextButton(
-            onPressed: () {
-              onUndo();
-              messenger.hideCurrentSnackBar();
-            },
-            child: Text(actionLabel),
-          ),
-        ],
-      ),
-    ),
+  return showActionSnackBar(
+    context,
+    message: message,
+    actionLabel: actionLabel,
+    onAction: onUndo,
+    duration: duration,
   );
 }

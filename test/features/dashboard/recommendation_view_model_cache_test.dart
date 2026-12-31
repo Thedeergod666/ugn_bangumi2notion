@@ -176,6 +176,8 @@ void main() {
       expect(viewModel.errorMessage, isNull);
       expect(viewModel.scoreTotal, 1);
       expect(viewModel.recentWatching.length, 1);
+      // 缓存日期不是今天，界面要能说出这是过期缓存（否则用户会把旧推荐当今天的）。
+      expect(viewModel.staleCacheDate, '2026-02-01');
     });
 
     test('does not restore daily cache from another database scope', () async {

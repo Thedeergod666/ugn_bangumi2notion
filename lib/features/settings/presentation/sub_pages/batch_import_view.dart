@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/app_state_view.dart';
 import '../../../../models/bangumi_models.dart';
 import '../../providers/batch_binding_ui_models.dart';
 import 'widgets/batch_import_left_pane.dart';
@@ -96,20 +97,21 @@ class BatchImportView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     if (state.errorMessage != null) {
-      return Center(
-        child: Text(
-          state.errorMessage!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
+      return AppStateView.message(
+        icon: Icons.error_outline,
+        title: state.errorMessage!,
       );
     }
 
     if (state.visibleItems.isEmpty && state.activeItem == null) {
-      return const Center(child: Text('暂无待绑定条目'));
+      return const AppStateView.message(
+        icon: Icons.inbox_outlined,
+        title: '暂无待绑定条目',
+      );
     }
 
     final content = Column(

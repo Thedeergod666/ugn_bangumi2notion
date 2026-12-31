@@ -35,6 +35,8 @@ class BatchImportCandidate {
 }
 
 class BatchImportViewModel extends ChangeNotifier {
+  /// 每次扫描的条目上限；界面上要写明这个范围，别让用户以为扫的是全库。
+  static const int scanLimit = 30;
   static const int _candidatesCacheVersion = 1;
   static final Map<String, List<BatchImportCandidate>> _candidateCache = {};
   static final Map<int, BangumiSubjectDetail> _subjectDetailCache = {};
@@ -157,7 +159,7 @@ class BatchImportViewModel extends ChangeNotifier {
         titlePropertyName: titleProperty,
         notionIdPropertyName: notionIdProperty,
         typePropertyName: typeProperty.isEmpty ? 'type' : typeProperty,
-        limit: 30,
+        limit: scanLimit,
       );
 
       final results = <BatchImportCandidate>[];
