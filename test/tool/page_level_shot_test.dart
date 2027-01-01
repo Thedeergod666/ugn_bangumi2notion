@@ -15,10 +15,23 @@ import 'package:flutter_utools/app/app_services.dart';
 import 'package:flutter_utools/app/app_settings.dart';
 import 'package:flutter_utools/core/database/settings_storage.dart';
 import 'package:flutter_utools/core/theme/kazumi_theme.dart';
+import 'package:flutter_utools/core/utils/logging.dart';
 import 'package:flutter_utools/features/airing_calendar/presentation/calendar_page.dart';
 import 'package:flutter_utools/features/dashboard/presentation/recommendation_page.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/appearance_settings_view.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/batch_import_view.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/error_log_view.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/widgets/batch_import_left_pane.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/widgets/batch_import_right_pane.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/mapping_view.dart';
+import 'package:flutter_utools/features/settings/presentation/sub_pages/widgets/mapping_card_mobile.dart';
+import 'package:flutter_utools/features/settings/providers/batch_binding_ui_models.dart';
+import 'package:flutter_utools/features/settings/providers/batch_import_view_model.dart';
+import 'package:flutter_utools/features/settings/providers/mapping_view_model.dart';
+import 'package:flutter_utools/models/bangumi_models.dart';
 import 'package:flutter_utools/models/mapping_config.dart';
 import 'package:flutter_utools/models/mapping_schema.dart';
+import 'package:flutter_utools/models/notion_models.dart';
 
 /// 真实页面的出图脚本（View 层出图之外的第二层基线）。
 ///
@@ -528,6 +541,240 @@ void main() {
     expect(find.text('今日安利'), findsWidgets);
     await _writeShot(tester, 'test/tool/out/page_recommendation_page.png');
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  // ===== 设置页子页（阶段五起纳入整页出图覆盖）=====
+
+  // 映射页要真加载：走 NotionApi + 假客户端拿 schema，跟映射页布局测试同一姿势。
+  Future<MappingViewModel> loadMappingViewModel(AppServices services) async {
+    final model = MappingViewModel(
+      notionApi: services.notionApi,
+      settingsStorage: SettingsStorage(),
+    );
+    await model.load(_FakeSettings(), forceRefresh: true);
+    return model;
+  }
+
+  testWidgets('映射页整页出图（桌面表格，网络已挡）', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    final services = AppServices(client: _fakeClient());
+    addTearDown(services.dispose);
+    final model = await loadMappingViewModel(services);
+    addTearDown(model.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: MappingView(
+            model: model,
+            onApplyMagicMap: () {},
+            onBack: () {},
+            onReset: () {},
+            onSave: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bangumi 属性'), findsOneWidget);
+    await _writeShot(tester, 'test/tool/out/page_settings_mapping.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('映射页窄屏整页出图（移动卡片）', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    final services = AppServices(client: _fakeClient());
+    addTearDown(services.dispose);
+    final model = await loadMappingViewModel(services);
+    addTearDown(model.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: MappingView(
+            model: model,
+            onApplyMagicMap: () {},
+            onBack: () {},
+            onReset: () {},
+            onSave: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MappingCardMobile), findsWidgets);
+    await _writeShot(tester, 'test/tool/out/page_settings_mapping_narrow.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('批量绑定页整页出图（双栏，状态纯本地）', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    final item = _batchUiItem();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: BatchImportView(
+            state: BatchImportViewState(
+              isLoading: false,
+              errorMessage: null,
+              searchController: TextEditingController(),
+              manualInputController: TextEditingController(),
+              onlyUnbound: true,
+              sortMode: BatchSortMode.similarity,
+              visibleItems: [item],
+              activeItem: item,
+              pendingCount: 1,
+              completedCount: 0,
+              selectedCount: 0,
+              isBulkBinding: false,
+              isManualVerifying: false,
+              manualVerifiedId: null,
+              manualVerifiedDetail: null,
+            ),
+            callbacks: BatchImportViewCallbacks(
+              onSearchChanged: (_) {},
+              onOnlyUnboundChanged: (_) {},
+              onSortChanged: (_) {},
+              onOneClickBind: () {},
+              onSelectItem: (_) {},
+              onToggleItemSelected: (_) {},
+              onSkipSelected: () {},
+              onBindSelected: () {},
+              onBindSingle: (_, __) {},
+              onSelectCandidate: (_, __) {},
+              onOpenNotionDetail: (_) {},
+              onOpenBangumiDetail: (_) {},
+              onOpenBangumiExternal: (_) {},
+              onManualInputChanged: (_) {},
+              onVerifyManual: () {},
+              onBindManual: () {},
+              onToggleConflict: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(BatchImportLeftPane), findsOneWidget);
+    expect(find.byType(BatchImportRightPane), findsOneWidget);
+    await _writeShot(tester, 'test/tool/out/page_settings_batch_import.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('外观设置页整页出图', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: AppearanceSettingsView(
+            state: const AppearanceSettingsViewState(
+              themeModeLabel: '跟随系统',
+              colorSchemeLabel: 'Kazumi',
+              useDynamicColor: false,
+              useSystemFont: true,
+              showRatings: true,
+              oledOptimization: false,
+              useSystemTitleBar: false,
+            ),
+            callbacks: AppearanceSettingsViewCallbacks(
+              onPickThemeMode: () {},
+              onPickColorScheme: () {},
+              onUseDynamicColorChanged: (_) {},
+              onUseSystemFontChanged: (_) {},
+              onShowRatingsChanged: (_) {},
+              onOledOptimizationChanged: (_) {},
+              onUseSystemTitleBarChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('外观'), findsOneWidget);
+    await _writeShot(tester, 'test/tool/out/page_settings_appearance.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('错误日志页整页出图', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: ErrorLogView(
+            state: ErrorLogViewState(
+              entries: [
+                LogEntry(
+                  level: LogLevel.error,
+                  message: 'Notion 同步失败：Unauthorized (401)',
+                ),
+                LogEntry(
+                  level: LogLevel.debug,
+                  message: 'Bangumi 日历接口重试成功（第 2 次）',
+                ),
+                LogEntry(level: LogLevel.info, message: '放送数据已刷新'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.textContaining('条记录'), findsOneWidget);
+    await _writeShot(tester, 'test/tool/out/page_settings_error_log.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+}
+
+/// 批量绑定页出图用的单条本地状态（跟批量绑定布局测试同一份数据形状）。
+BatchUiItem _batchUiItem() {
+  const candidate = BatchImportCandidate(
+    notionItem: NotionSearchItem(
+      id: 'page-1',
+      title: '示例追番作品',
+      url: 'https://www.notion.so/page-1',
+      notionId: 'a1b2c3',
+      notionType: 'anime',
+    ),
+    matches: [
+      BangumiSearchItem(
+        id: 101,
+        name: 'Sample Title',
+        nameCn: '示例追番作品',
+        summary: '',
+        imageUrl: '',
+        airDate: '2026-03-09',
+        score: 7.9,
+        rank: 0,
+      ),
+    ],
+  );
+  return buildBatchUiItem(candidate);
 }
 /// 画廊模式：把放送页的视图模式直接改成 gallery。
 class _GallerySettings extends _FakeSettings {
