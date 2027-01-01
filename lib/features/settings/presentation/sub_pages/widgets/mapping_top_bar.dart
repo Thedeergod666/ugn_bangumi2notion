@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../providers/mapping_view_model.dart';
 
@@ -27,14 +28,14 @@ class MappingTopBar extends StatelessWidget {
           children: [
             InkWell(
               onTap: onBack,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.row),
               child: Container(
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
                   color: mappingExt?.tableRowOddColor ??
                       colorScheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(AppRadius.row),
                   border: Border.all(
                     color: mappingExt?.panelBorderColor ??
                         colorScheme.outlineVariant,
@@ -43,21 +44,21 @@ class MappingTopBar extends StatelessWidget {
                 child: const Icon(Icons.arrow_back, size: 18),
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               '设置',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               '/',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpacing.sm),
             Text(
               '数据映射',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -72,14 +73,14 @@ class MappingTopBar extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
           decoration: BoxDecoration(
             color: (mappingExt?.tableHeaderColor ?? colorScheme.primary)
                 .withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(AppRadius.row),
             border: Border.all(
               color: mappingExt?.panelBorderColor ?? colorScheme.outlineVariant,
             ),

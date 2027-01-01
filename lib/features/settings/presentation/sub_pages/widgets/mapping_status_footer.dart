@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../providers/mapping_view_model.dart';
 
@@ -33,7 +34,7 @@ class MappingStatusFooter extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
       decoration: BoxDecoration(
         color: panelColor,
         border: Border(
@@ -70,7 +71,7 @@ class MappingStatusFooter extends StatelessWidget {
             onPressed: hasUnsavedChanges ? onReset : null,
             child: const Text('重置'),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           FilledButton(
             onPressed: onSave,
             child: const Text('保存'),

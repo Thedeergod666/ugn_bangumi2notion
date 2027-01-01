@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../../../models/notion_models.dart';
 import '../../../providers/mapping_view_model.dart';
@@ -27,10 +28,10 @@ class MappingCardMobile extends StatelessWidget {
         mappingExt?.tableRowEvenColor ?? colorScheme.surfaceContainerLow;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: panelColor,
-        borderRadius: BorderRadius.circular(mappingExt?.rowRadius ?? 10),
+        borderRadius: BorderRadius.circular(mappingExt?.rowRadius ?? AppRadius.row),
         border: Border.all(
           color: mappingExt?.panelBorderColor ?? colorScheme.outlineVariant,
         ),
@@ -51,13 +52,13 @@ class MappingCardMobile extends StatelessWidget {
                       ),
                     ),
                     if (row.isRequired) ...[
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
+                            horizontal: AppSpacing.sm, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.red.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: BorderRadius.circular(AppRadius.tiny),
                         ),
                         child: const Text(
                           '必填',
@@ -75,17 +76,17 @@ class MappingCardMobile extends StatelessWidget {
               _statusBadge(context, row.status),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Bangumi 类型: ${row.sourceTypeTag}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           const Text(
             'Notion 属性名称',
             style: TextStyle(fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.sm),
           MappingRowEditor(
             row: row,
             options: options,
@@ -93,12 +94,12 @@ class MappingCardMobile extends StatelessWidget {
             onParamChanged: onParamChanged,
             dense: true,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             'Notion 属性类型: ${row.notionPropertyType.isEmpty ? '—' : row.notionPropertyType}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text(
             '使用位置: ${row.usageText.isEmpty ? '—' : row.usageText}',
             style: Theme.of(context).textTheme.bodySmall,
@@ -123,10 +124,10 @@ class MappingCardMobile extends StatelessWidget {
       MappingRowStatus.error => '错误',
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: color.withValues(alpha: mappingExt?.statusChipBgAlpha ?? 0.16),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Text(
         text,

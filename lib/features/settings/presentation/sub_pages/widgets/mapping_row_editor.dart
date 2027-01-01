@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../models/notion_models.dart';
 import '../../../providers/mapping_view_model.dart';
 
@@ -55,7 +56,7 @@ class MappingRowEditor extends StatelessWidget {
                 ),
               ),
               if (type.isNotEmpty) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 Text(
                   type,
                   style: Theme.of(context).textTheme.labelSmall,
