@@ -438,6 +438,67 @@ void main() {
     await _writeShot(tester, 'test/tool/out/page_calendar_page.png');
   }, timeout: const Timeout(Duration(minutes: 3)));
 
+
+  testWidgets('放送页窄屏整页出图（单栏回退）', (tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    final settings = _FakeSettings();
+    final services = AppServices(client: _fakeClient());
+    addTearDown(services.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AppSettings>.value(value: settings),
+          Provider<AppServices>.value(value: services),
+        ],
+        child: MaterialApp(
+          theme: _theme(),
+          debugShowCheckedModeBanner: false,
+          home: const CalendarPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('放送'), findsWidgets);
+    await _writeShot(tester, 'test/tool/out/page_calendar_narrow.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  testWidgets('放送页画廊模式整页出图', (tester) async {
+    tester.view.physicalSize = const Size(2400, 1600);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    final settings = _GallerySettings();
+    final services = AppServices(client: _fakeClient());
+    addTearDown(services.dispose);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AppSettings>.value(value: settings),
+          Provider<AppServices>.value(value: services),
+        ],
+        child: MaterialApp(
+          theme: _theme(),
+          debugShowCheckedModeBanner: false,
+          home: const CalendarPage(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('放送'), findsWidgets);
+    await _writeShot(tester, 'test/tool/out/page_calendar_gallery.png');
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
   testWidgets('今日安利页整页出图（网络已挡）', (tester) async {
     tester.view.physicalSize = const Size(2400, 1600);
     tester.view.devicePixelRatio = 2.0;
@@ -467,4 +528,9 @@ void main() {
     expect(find.text('今日安利'), findsWidgets);
     await _writeShot(tester, 'test/tool/out/page_recommendation_page.png');
   }, timeout: const Timeout(Duration(minutes: 3)));
+}
+/// 画廊模式：把放送页的视图模式直接改成 gallery。
+class _GallerySettings extends _FakeSettings {
+  @override
+  String get calendarViewMode => 'gallery';
 }

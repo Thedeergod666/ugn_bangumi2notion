@@ -191,37 +191,77 @@ class CalendarView extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
-      // 窄屏放不下就横向滚动，不硬挤。
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
+      // 窄屏放不下就横向滚动，不硬挤；视图切换常驻右侧，不跟着滚走。
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isWide = constraints.maxWidth >= 840;
+          final gap = isWide ? AppSpacing.xl : AppSpacing.lg;
+          final stats = <Widget>[
             _OverviewStat(value: '${items.length}', label: '今天要追'),
-            const SizedBox(width: AppSpacing.xl),
+            SizedBox(width: gap),
             _OverviewStat(value: '$boundCount', label: '已在追'),
-            const SizedBox(width: AppSpacing.xl),
+            SizedBox(width: gap),
             _OverviewStat(value: '$pendingCount', label: '还没追完'),
-            const SizedBox(width: AppSpacing.xl),
+            SizedBox(width: gap),
             _OverviewStat(
               value: '$watchedTotal/$episodeTotal',
               label: '已追集数',
             ),
-            const SizedBox(width: AppSpacing.xl),
-            if (latestWatch != null)
-              _InfoChip(
-                label: '最近观看 $latestWatch',
-                backgroundColor: theme.colorScheme.surfaceContainerHighest,
-                textColor: theme.colorScheme.onSurfaceVariant,
-                compact: true,
+          ];
+          final toggle = ViewModeToggle(
+            mode: state.calendarViewMode,
+            compact: true,
+            onChanged: callbacks.onCalendarViewModeChanged,
+          );
+          if (isWide) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ...stats,
+                  const SizedBox(width: AppSpacing.xl),
+                  if (latestWatch != null)
+                    _InfoChip(
+                      label: '最近观看 $latestWatch',
+                      backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                      textColor: theme.colorScheme.onSurfaceVariant,
+                      compact: true,
+                    ),
+                  const SizedBox(width: AppSpacing.lg),
+                  toggle,
+                ],
               ),
-            const SizedBox(width: AppSpacing.lg),
-            ViewModeToggle(
-              mode: state.calendarViewMode,
-              compact: true,
-              onChanged: callbacks.onCalendarViewModeChanged,
-            ),
-          ],
-        ),
+            );
+          }
+          // 窄屏：统计数字横着滚，最近观看改到右栏明细里看，切换键留在原地。
+          // 右缘做渐隐，提示这一排还能往右滚。
+          return Row(
+            children: [
+              Expanded(
+                child: ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Colors.white, Colors.white, Colors.transparent],
+                    stops: [0.0, 0.88, 1.0],
+                  ).createShader(bounds),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        ...stats,
+                        const SizedBox(width: AppSpacing.lg),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              toggle,
+            ],
+          );
+        },
       ),
     );
   }
@@ -233,9 +273,8 @@ class CalendarView extends StatelessWidget {
       if (latest == null || value.isAfter(latest)) latest = value;
     }
     if (latest == null) return null;
-    final hour = latest.hour.toString().padLeft(2, '0');
-    final minute = latest.minute.toString().padLeft(2, '0');
-    return '${latest.month}-${latest.day} $hour:$minute';
+    // 与右栏明细同一种时间写法，避免概览条和明细对不上。
+    return _formatWatchMoment(latest);
   }
 
   Widget _buildEmptyDay(BuildContext context) {

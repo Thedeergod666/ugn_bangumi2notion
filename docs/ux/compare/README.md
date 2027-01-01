@@ -42,6 +42,8 @@ cd ../before && flutter test test/tool/page_level_shot_test.dart
 | --- | --- | --- |
 | 重排前 | `relayout_before_page_calendar.png` | 阶段四的放送页：上下两段，绑定卡横向轨道 |
 | 重排后 | `relayout_after_page_calendar.png` | 概览条 + 周 chips + 左「今天要追的」+ 右「追番总览」 |
+| 重排后（窄屏 390×844） | `relayout_after_page_calendar_narrow.png` | 退回单栏，统计横滚 + 视图切换常驻 |
+| 重排后（画廊模式） | `relayout_after_page_calendar_gallery.png` | 画廊仍是整幅网格 |
 | 方向 0 | `direction_0_current.png` | 现状原型（对照用） |
 | 方向 A | `direction_a_workbench.png` | 双栏工作台原型 → 本轮落地的就是它 |
 | 方向 B | `direction_b_compact.png` | 单栏紧凑清单原型 → 备选，主人点头再换 |
