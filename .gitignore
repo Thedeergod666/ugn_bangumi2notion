@@ -57,3 +57,7 @@ secrets.json
 android/key.properties
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
+
+# 整页出图产物（每次跑测试都会重写，且带当天日期，不是回归基线；
+# 留档版本在 docs/ux/compare/）
+test/tool/out/

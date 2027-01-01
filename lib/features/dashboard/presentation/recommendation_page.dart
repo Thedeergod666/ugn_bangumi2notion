@@ -5,7 +5,12 @@ import 'package:provider/provider.dart';
 
 import '../../../app/app_services.dart';
 import '../../../app/app_settings.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/copy_text_feedback.dart';
+import '../../../core/widgets/action_snack_bar.dart';
+import '../../../core/widgets/app_state_view.dart';
+import '../../../core/widgets/stale_cache_banner.dart';
+import '../../../core/widgets/undo_snack_bar.dart';
 import '../../../core/widgets/error_detail_dialog.dart';
 import '../../../core/widgets/navigation_shell.dart';
 import '../../../models/notion_models.dart';
@@ -141,31 +146,53 @@ class _RecommendationPageState extends State<RecommendationPage> {
         return;
       }
       if (!context.mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(
-        SnackBar(
-          duration: const Duration(seconds: 3),
-          content: Row(
-            children: [
-              const Expanded(child: Text('已追集数 +1')),
-              TextButton(
-                onPressed: () {
-                  model.revertRecentWatch(result);
-                  messenger.hideCurrentSnackBar();
-                },
-                child: const Text('撤销'),
-              ),
-            ],
+      if (result.bangumiSyncError != null) {
+        // Notion 已写入成功，只有 Bangumi 没跟上：说清哪一侧没同步，
+        // 并且只重试这一侧，不会让进度再多加一次。
+        showActionSnackBar(
+          context,
+          message: 'Notion 已 +1，Bangumi 没同步上',
+          actionLabel: '重试同步',
+          onAction: () => unawaited(
+            _retryRecentBangumiSync(context, model, result),
           ),
-        ),
+        );
+        return;
+      }
+      showUndoSnackBar(
+        context,
+        message: '已追集数 +1',
+        actionLabel: '撤销',
+        onUndo: () => unawaited(model.revertRecentWatch(result)),
       );
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('更新失败，请稍后重试')),
+      // 抛到这里的是 Notion 侧失败：本地进度没动，可以安全重试。
+      showActionSnackBar(
+        context,
+        message: 'Notion 写入失败，进度未更新',
+        actionLabel: '重试',
+        onAction: () => unawaited(
+          _handleRecentIncrement(context, model, entry),
+        ),
       );
     }
+  }
+
+  Future<void> _retryRecentBangumiSync(
+    BuildContext context,
+    RecommendationViewModel model,
+    RecentWatchUpdateResult result,
+  ) async {
+    final synced = await model.retryBangumiSync(result);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          synced ? 'Bangumi 已同步' : 'Bangumi 仍然没同步上，请稍后再试',
+        ),
+      ),
+    );
   }
 
   Future<void> _handleCopyTitle(BuildContext context, String title) {
@@ -181,7 +208,19 @@ class _RecommendationPageState extends State<RecommendationPage> {
           return NavigationShell(
             title: '今日安利',
             selectedRoute: '/recommendation',
-            child: _buildBody(context, model),
+            child: Column(
+              children: [
+                if (model.staleCacheDate != null)
+                  StaleCacheBanner(
+                    cacheDate: model.staleCacheDate!,
+                    onRefresh: () => model.load(
+                      context.read<AppSettings>(),
+                      forceRefresh: true,
+                    ),
+                  ),
+                Expanded(child: _buildBody(context, model)),
+              ],
+            ),
           );
         },
       ),
@@ -190,13 +229,12 @@ class _RecommendationPageState extends State<RecommendationPage> {
 
   Widget _buildBody(BuildContext context, RecommendationViewModel model) {
     if (model.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.skeleton();
     }
 
     if (model.configurationMessage != null) {
       final route = model.configurationRoute;
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.settings_suggest,
         title: model.configurationMessage!,
         actionLabel: route == '/mapping' ? '去映射配置' : '去设置',
@@ -207,8 +245,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.errorMessage != null) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.error_outline,
         title: model.errorMessage!,
         actionLabel: '重试',
@@ -232,8 +269,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.emptyMessage != null) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.inbox_outlined,
         title: model.emptyMessage!,
         actionLabel: '刷新',
@@ -247,8 +283,7 @@ class _RecommendationPageState extends State<RecommendationPage> {
     }
 
     if (model.dailyCandidates.isEmpty || model.heroIndices.isEmpty) {
-      return _buildCenteredMessage(
-        context,
+      return AppStateView.message(
         icon: Icons.inbox_outlined,
         title: '暂无推荐内容',
         actionLabel: '刷新',
@@ -359,54 +394,5 @@ class _RecommendationPageState extends State<RecommendationPage> {
     return RecommendationView(state: viewState, callbacks: callbacks);
   }
 
-  Widget _buildCenteredMessage(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    String? actionLabel,
-    VoidCallback? onAction,
-    String? secondaryLabel,
-    VoidCallback? onSecondaryAction,
-  }) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon,
-                  size: 48, color: Theme.of(context).colorScheme.primary),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 20),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                alignment: WrapAlignment.center,
-                children: [
-                  if (actionLabel != null)
-                    FilledButton.icon(
-                      onPressed: onAction,
-                      icon: const Icon(Icons.refresh),
-                      label: Text(actionLabel),
-                    ),
-                  if (secondaryLabel != null)
-                    OutlinedButton(
-                      onPressed: onSecondaryAction,
-                      child: Text(secondaryLabel),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
+

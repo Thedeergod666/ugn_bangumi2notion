@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../theme/app_tokens.dart';
 import '../utils/logging.dart';
 
 class ErrorDetailDialog extends StatefulWidget {
@@ -44,7 +45,7 @@ class _ErrorDetailDialogState extends State<ErrorDetailDialog> {
       title: Row(
         children: [
           Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           const Text('错误详情'),
         ],
       ),
@@ -63,18 +64,18 @@ class _ErrorDetailDialogState extends State<ErrorDetailDialog> {
                 ),
               ),
               if (widget.stackTrace != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.lg),
                 const Text(
                   'Stack Trace:',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
                     color:
                         Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.tiny),
                   ),
                   child: SelectableText(
                     widget.stackTrace.toString(),

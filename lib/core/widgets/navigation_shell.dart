@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../app/app_settings.dart';
 import '../layout/breakpoints.dart';
+import '../theme/app_tokens.dart';
 import '../theme/mapping_theme_extension.dart';
 // import 'sidebar_recommendation_card.dart';
 
@@ -98,7 +99,7 @@ class NavigationShell extends StatelessWidget {
         final useBottomNav = isCompact && onBack == null;
 
         final contentRadius =
-            isCompact ? BorderRadius.zero : BorderRadius.circular(24);
+            isCompact ? BorderRadius.zero : BorderRadius.circular(AppRadius.sheet);
         final surfaceBorder = isCompact
             ? null
             : Border.all(
@@ -184,14 +185,19 @@ class NavigationShell extends StatelessWidget {
                 ? Row(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                          AppSpacing.md,
+                        ),
                         child: SizedBox(
                           width: isExpanded ? 240 : 88,
                           child: Container(
                             decoration: BoxDecoration(
                               color:
                                   mappingExt?.panelColor ?? colorScheme.surface,
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(AppRadius.sheet),
                               border: Border.all(
                                 color: mappingExt?.panelBorderColor ??
                                     colorScheme.outlineVariant,
@@ -208,7 +214,7 @@ class NavigationShell extends StatelessWidget {
                               ],
                             ),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(AppRadius.sheet),
                               child: Column(
                                 children: [
                                   Expanded(
@@ -256,10 +262,10 @@ class NavigationShell extends StatelessWidget {
                                   //   ),
                                   // ),
                                   if (isExpanded) ...[
-                                    const SizedBox(height: 12),
+                                    const SizedBox(height: AppSpacing.md),
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 12),
+                                          horizontal: AppSpacing.md),
                                       child: Consumer<AppSettings>(
                                         builder: (context, settings, _) {
                                           final mode = settings.themeMode;
@@ -293,7 +299,7 @@ class NavigationShell extends StatelessWidget {
                                         },
                                       ),
                                     ),
-                                    const SizedBox(height: 16),
+                                    const SizedBox(height: AppSpacing.lg),
                                   ],
                                 ],
                               ),
@@ -303,14 +309,24 @@ class NavigationShell extends StatelessWidget {
                       ),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(0, 12, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(
+                            0,
+                            AppSpacing.md,
+                            AppSpacing.lg,
+                            AppSpacing.md,
+                          ),
                           child: content,
                         ),
                       ),
                     ],
                   )
                 : Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.sm,
+                      AppSpacing.md,
+                      AppSpacing.md,
+                    ),
                     child: content,
                   ),
           ),

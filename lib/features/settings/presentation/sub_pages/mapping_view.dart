@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/mapping_theme_extension.dart';
+import '../../../../core/widgets/app_state_view.dart';
 import '../../../../models/mapping_schema.dart';
 import '../../providers/mapping_view_model.dart';
 import 'widgets/mapping_card_mobile.dart';
@@ -28,7 +30,7 @@ class MappingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (model.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     return LayoutBuilder(
@@ -59,8 +61,8 @@ class MappingView extends StatelessWidget {
                   Expanded(
                     child: ListView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: isNarrow ? 12 : 18,
-                        vertical: 16,
+                        horizontal: isNarrow ? AppSpacing.md : AppSpacing.card,
+                        vertical: AppSpacing.lg,
                       ),
                       children: [
                         MappingTopBar(
@@ -69,21 +71,21 @@ class MappingView extends StatelessWidget {
                           onApplyMagicMap: onApplyMagicMap,
                         ),
                         if (model.error != null) ...[
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppSpacing.sm),
                           _buildErrorBanner(context),
                         ],
                         if (!model.isConfigured) ...[
-                          const SizedBox(height: 10),
+                          const SizedBox(height: AppSpacing.sm),
                           _buildNoticeBanner(
                             context,
                             '请先在设置页配置 Notion Token 与 Database ID。',
                           ),
                         ],
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.md),
                         if (isNarrow)
                           ...model.rowsForUi.map(
                             (row) => Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                               child: MappingCardMobile(
                                 row: row,
                                 options: model.optionsForSlot(row.slot),
@@ -123,15 +125,15 @@ class MappingView extends StatelessWidget {
   Widget _buildErrorBanner(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.errorContainer.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.row),
       ),
       child: Row(
         children: [
           Icon(Icons.error_outline, color: colorScheme.onErrorContainer),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               '加载映射配置失败，请稍后重试。',
@@ -146,16 +148,16 @@ class MappingView extends StatelessWidget {
   Widget _buildNoticeBanner(BuildContext context, String text) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.row),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
           Icon(Icons.info_outline, color: colorScheme.primary),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text)),
         ],
       ),

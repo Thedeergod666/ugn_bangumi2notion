@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/app_state_view.dart';
 import '../../../core/widgets/view_mode_toggle.dart';
 import '../../../models/bangumi_models.dart';
 import '../../../models/notion_models.dart';
@@ -78,7 +80,7 @@ class SearchView extends StatelessWidget {
   Widget build(BuildContext context) {
     final tapRegionGroupId = state.controller;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -86,7 +88,7 @@ class SearchView extends StatelessWidget {
             '搜索条目',
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           SegmentedButton<SearchSource>(
             segments: const [
               ButtonSegment(
@@ -106,7 +108,7 @@ class SearchView extends StatelessWidget {
               callbacks.onSourceChanged(values.first);
             },
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -125,7 +127,7 @@ class SearchView extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               FilledButton.icon(
                 onPressed: state.isLoading
                     ? null
@@ -135,28 +137,28 @@ class SearchView extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           if (state.source == SearchSource.bangumi)
             _buildSearchControls(context),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           if (state.showHints) ...[
             TextFieldTapRegion(
               groupId: tapRegionGroupId,
               child: _buildSuggestionList(context),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
             TextFieldTapRegion(
               groupId: tapRegionGroupId,
               child: _buildHistorySection(context),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.md),
           ],
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           const Text(
             '搜索结果',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Expanded(child: _buildResults(context)),
         ],
       ),
@@ -205,7 +207,7 @@ class SearchView extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -246,7 +248,7 @@ class SearchView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppSpacing.sm),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -266,14 +268,20 @@ class SearchView extends StatelessWidget {
 
   Widget _buildResults(BuildContext context) {
     if (state.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
     if (state.errorMessage != null) {
-      return Center(
-        child: Text(
-          state.errorMessage!,
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
-        ),
+      return AppStateView.message(
+        icon: Icons.error_outline,
+        title: state.errorMessage!,
+      );
+    }
+
+    // 已经搜过、但一条都没有：说清是"没搜到"，不要留一片空白。
+    if (!state.showHints && state.items.isEmpty && state.notionItems.isEmpty) {
+      return const AppStateView.message(
+        icon: Icons.search_off,
+        title: '没有找到匹配的条目，换个关键词试试',
       );
     }
 
@@ -289,7 +297,7 @@ class SearchView extends StatelessWidget {
             if (!useGrid) {
               return ListView.separated(
                 itemCount: state.items.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                 itemBuilder: (context, index) {
                   final item = state.items[index];
                   return _ResultGalleryCard(
@@ -320,7 +328,7 @@ class SearchView extends StatelessWidget {
           if (!useGrid) {
             return ListView.separated(
               itemCount: state.items.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final item = state.items[index];
                 return _ResultCard(
@@ -351,7 +359,7 @@ class SearchView extends StatelessWidget {
 
         return ListView.separated(
           itemCount: state.notionItems.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 8),
+          separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final item = state.notionItems[index];
             return _NotionResultCard(
@@ -377,10 +385,10 @@ class _ResultCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -389,7 +397,7 @@ class _ResultCard extends StatelessWidget {
                 height: 96,
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                   image: item.imageUrl.isNotEmpty
                       ? DecorationImage(
                           image: CachedNetworkImageProvider(item.imageUrl),
@@ -401,7 +409,7 @@ class _ResultCard extends StatelessWidget {
                     ? const Icon(Icons.image, size: 32)
                     : null,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,9 +421,9 @@ class _ResultCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Text('放送开始：${item.airDate.isEmpty ? '-' : item.airDate}'),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.summary.isEmpty ? '暂无简介' : item.summary,
                       maxLines: 2,
@@ -445,7 +453,7 @@ class _ResultGalleryCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
         onTap: onTap,
         child: AspectRatio(
           aspectRatio: 0.72,
@@ -474,9 +482,9 @@ class _ResultGalleryCard extends StatelessWidget {
                 ),
               ),
               Positioned(
-                left: 10,
-                right: 10,
-                bottom: 10,
+                left: AppSpacing.sm,
+                right: AppSpacing.sm,
+                bottom: AppSpacing.sm,
                 child: Text(
                   title,
                   maxLines: 2,
@@ -507,10 +515,10 @@ class _NotionResultCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -519,11 +527,11 @@ class _NotionResultCard extends StatelessWidget {
                 height: 64,
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.tag),
                 ),
                 child: const Icon(Icons.description, size: 28),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -535,7 +543,7 @@ class _NotionResultCard extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       item.url.isEmpty ? 'Notion 条目' : item.url,
                       maxLines: 2,
@@ -547,7 +555,7 @@ class _NotionResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Icon(
                 Icons.open_in_new,
                 size: 18,

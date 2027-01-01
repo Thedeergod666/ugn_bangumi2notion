@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/mapping_theme_extension.dart';
 import '../../../core/widgets/error_detail_dialog.dart';
 import '../providers/detail_view_model.dart';
 
@@ -110,8 +111,13 @@ Future<bool> showNotionImportDialog({
                     _buildDialogSectionTitle('目标定位'),
                     if (isUpdateMode)
                       ListTile(
-                        leading:
-                            const Icon(Icons.check_circle, color: Colors.green),
+                        leading: Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context)
+                                  .extension<MappingThemeExtension>()
+                                  ?.configuredColor ??
+                              Theme.of(context).colorScheme.primary,
+                        ),
                         title: const Text('已关联 Notion 页面'),
                         subtitle:
                             Text('ID: ${existingPageId.substring(0, 8)}...'),

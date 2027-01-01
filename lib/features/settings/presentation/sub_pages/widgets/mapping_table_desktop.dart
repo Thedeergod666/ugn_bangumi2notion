@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../../../models/mapping_schema.dart';
 import '../../../../../models/notion_models.dart';
@@ -37,7 +38,7 @@ class MappingTableDesktop extends StatelessWidget {
         children: [
           Container(
             height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             decoration: BoxDecoration(
               color: (mappingExt?.tableHeaderColor ??
                       colorScheme.surfaceContainerHighest)
@@ -102,7 +103,7 @@ class _DesktopRow extends StatelessWidget {
         : mappingExt?.tableRowOddColor ?? colorScheme.surfaceContainerLow;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: rowColor,
         border: Border(
@@ -126,7 +127,7 @@ class _DesktopRow extends StatelessWidget {
                   ),
                 ),
                 if (row.isRequired) ...[
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppSpacing.sm),
                   _requiredBadge(context),
                 ],
               ],
@@ -195,10 +196,10 @@ class _DesktopRow extends StatelessWidget {
 
   Widget _requiredBadge(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
       decoration: BoxDecoration(
         color: Colors.red.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.tiny),
       ),
       child: const Text(
         '必填',
@@ -214,10 +215,10 @@ class _DesktopRow extends StatelessWidget {
   Widget _typeBadge(BuildContext context, String text) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: colorScheme.surface.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Text(
         text,
@@ -242,10 +243,10 @@ class _DesktopRow extends StatelessWidget {
       MappingRowStatus.error => '错误',
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: color.withValues(alpha: mappingExt?.statusChipBgAlpha ?? 0.16),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
       ),
       child: Text(
         text,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
+import '../../../../../core/widgets/app_state_view.dart';
 import '../../../../../models/mapping_config.dart';
 import '../../../../../models/notion_models.dart';
 
@@ -28,11 +30,14 @@ class NotionMappingPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppStateView.loading();
     }
 
     if (!isConfigured) {
-      return const Center(child: Text('请先在设置页面配置 Notion Token 和 Database ID'));
+      return const AppStateView.message(
+        icon: Icons.settings_suggest,
+        title: '请先在设置页面配置 Notion Token 和 Database ID',
+      );
     }
 
     return LayoutBuilder(
@@ -46,23 +51,23 @@ class NotionMappingPanel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   leftPanel,
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.lg),
                   rightPanel,
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xl),
                 ],
               )
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(child: leftPanel),
-                  const SizedBox(width: 24),
+                  const SizedBox(width: AppSpacing.xl),
                   Expanded(child: rightPanel),
                 ],
               );
 
         if (embedInScroll) {
           return Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: content,
           );
         }
@@ -71,7 +76,7 @@ class NotionMappingPanel extends StatelessWidget {
           thumbVisibility: true,
           child: SingleChildScrollView(
             primary: true,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: content,
           ),
         );
@@ -91,14 +96,14 @@ class NotionMappingPanel extends StatelessWidget {
             color: Theme.of(context).colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         if (properties.isEmpty)
           const Text('暂无属性，请刷新或检查数据库配置。')
         else
           Container(
             decoration: BoxDecoration(
               border: Border.all(color: Theme.of(context).dividerColor),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
             ),
             child: ListView.separated(
               shrinkWrap: true,
@@ -142,7 +147,7 @@ class NotionMappingPanel extends StatelessWidget {
             color: Theme.of(context).colorScheme.primary,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildSectionTitle('核心字段'),
         _buildBindingRow(
           context,
@@ -180,7 +185,7 @@ class NotionMappingPanel extends StatelessWidget {
             bindings.copyWith(bangumiRank: value),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildSectionTitle('日期信息'),
         _buildBindingRow(
           context,
@@ -227,7 +232,7 @@ class NotionMappingPanel extends StatelessWidget {
             bindings.copyWith(type: value),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildSectionTitle('制作信息'),
         _buildBindingRow(
           context,
@@ -265,7 +270,7 @@ class NotionMappingPanel extends StatelessWidget {
             bindings.copyWith(storyboard: value),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         _buildSectionTitle('内容信息'),
         _buildBindingRow(
           context,
@@ -313,7 +318,7 @@ class NotionMappingPanel extends StatelessWidget {
             bindings.copyWith(longReview: value),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.lg),
         _buildSectionTitle('追番 / 最近观看'),
         _buildBindingRow(
           context,
@@ -415,7 +420,7 @@ class NotionMappingPanel extends StatelessWidget {
 
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
         style: const TextStyle(fontWeight: FontWeight.bold),
@@ -442,7 +447,7 @@ class NotionMappingPanel extends StatelessWidget {
           ),
         ),
         if (helpText != null) ...[
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Tooltip(
             message: helpText,
             child: Icon(
@@ -455,7 +460,7 @@ class NotionMappingPanel extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final useVertical = constraints.maxWidth < 520;
@@ -475,7 +480,7 @@ class NotionMappingPanel extends StatelessWidget {
                       ),
                     ),
                     if (prop.type.isNotEmpty) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Text(
                         '(${prop.type})',
                         style: TextStyle(
@@ -500,7 +505,7 @@ class NotionMappingPanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 labelWidget,
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 dropdown,
               ],
             );
@@ -512,7 +517,7 @@ class NotionMappingPanel extends StatelessWidget {
                 flex: 3,
                 child: labelWidget,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppSpacing.lg),
               Expanded(
                 flex: 4,
                 child: dropdown,

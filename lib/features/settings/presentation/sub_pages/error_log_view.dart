@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/utils/logging.dart';
 
 class ErrorLogViewState {
@@ -21,19 +22,19 @@ class ErrorLogView extends StatelessWidget {
     final entries = state.entries;
     return SelectionArea(
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           Text(
             '共 ${entries.length} 条记录',
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           if (entries.isEmpty)
             _buildEmptyState(context)
           else
             ...entries.map(
               (entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
                 child: _buildLogCard(context, entry),
               ),
             ),
@@ -44,10 +45,10 @@ class ErrorLogView extends StatelessWidget {
 
   Widget _buildEmptyState(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         border: Border.all(
           color: Theme.of(context).colorScheme.outlineVariant,
         ),
@@ -61,10 +62,10 @@ class ErrorLogView extends StatelessWidget {
     final levelColor =
         entry.level == LogLevel.error ? colorScheme.error : colorScheme.primary;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.block),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
@@ -73,7 +74,7 @@ class ErrorLogView extends StatelessWidget {
           Row(
             children: [
               Icon(Icons.error_outline, color: levelColor),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Text(
                 entry.level.name.toUpperCase(),
                 style: TextStyle(
@@ -91,7 +92,7 @@ class ErrorLogView extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           SelectableText(
             entry.message,
             style: TextStyle(
@@ -100,14 +101,14 @@ class ErrorLogView extends StatelessWidget {
             ),
           ),
           if (entry.error != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             SelectableText(
               'Error: ${entry.error}',
               style: TextStyle(color: colorScheme.onSurfaceVariant),
             ),
           ],
           if (entry.stackTrace != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.sm),
             SelectableText(
               entry.stackTrace.toString(),
               style: TextStyle(

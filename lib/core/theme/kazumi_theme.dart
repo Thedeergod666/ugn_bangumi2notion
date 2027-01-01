@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_tokens.dart';
 import 'content_module_theme_extension.dart';
 import 'mapping_theme_extension.dart';
 
@@ -17,7 +18,7 @@ class ThemeSeed {
 }
 
 class KazumiTheme {
-  static const double _radius = 18;
+  static const double _radius = AppRadius.large;
 
   static const List<ThemeSeed> seeds = [
     ThemeSeed(id: 'default', label: '默认', color: Color(0xFF5ABF9B)),

@@ -180,6 +180,36 @@ CalendarViewCallbacks _callbacks() {
 }
 
 void main() {
+  testWidgets('放送页概览条与两栏工作台同时在场', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() async => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CalendarView(
+            state: _buildState(
+              mode: 'list',
+              boundItems: [_buildItem(1)],
+            ),
+            callbacks: _callbacks(),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // 概览条：今天要追 / 已在追 / 还没追完 / 已追集数
+    expect(find.text('今天要追'), findsOneWidget);
+    expect(find.text('已在追'), findsOneWidget);
+    expect(find.text('还没追完'), findsOneWidget);
+    expect(find.text('已追集数'), findsOneWidget);
+    // 左栏今天要追的，右栏追番总览
+    expect(find.textContaining('今天要追的'), findsOneWidget);
+    expect(find.textContaining('追番总览'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('calendar view does not report overflow on gallery layout',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(980, 900));
@@ -261,7 +291,8 @@ void main() {
     final cadenceDy = tester.getTopLeft(find.textContaining('周四更新').first).dy;
     final latestDy = tester.getTopLeft(find.textContaining('最近更新').first).dy;
     expect(cadenceDy, lessThan(latestDy));
-    expect(find.byTooltip('+1'), findsOneWidget);
+    // 新排布里 +1 有三处：今天两条已绑定条目的行内按钮 + 右栏追番汇总那一条。
+    expect(find.byTooltip('+1'), findsNWidgets(3));
     expect(find.textContaining('长按卡片 +1 并更新追番时间'), findsNothing);
     expect(find.textContaining('未看 1 集'), findsNothing);
     expect(tester.takeException(), isNull);

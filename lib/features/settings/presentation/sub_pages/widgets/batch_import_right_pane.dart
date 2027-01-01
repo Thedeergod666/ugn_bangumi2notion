@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
+import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../../../models/bangumi_models.dart';
 import '../../../providers/batch_binding_ui_models.dart';
 
@@ -47,7 +49,7 @@ class BatchImportRightPane extends StatelessWidget {
       return Container(
         decoration: BoxDecoration(
           color: colorScheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppRadius.large),
           border: Border.all(color: colorScheme.outlineVariant),
         ),
         child: Center(
@@ -62,13 +64,13 @@ class BatchImportRightPane extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.large),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
             child: Row(
               children: [
                 Text(
@@ -88,16 +90,16 @@ class BatchImportRightPane extends StatelessWidget {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
             child: _CurrentNotionCard(item: item),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
               children: [
                 for (final match in item.scoredMatches)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                     child: _CandidateCard(
                       item: item,
                       match: match,
@@ -112,14 +114,14 @@ class BatchImportRightPane extends StatelessWidget {
                           onOpenBangumiExternal(match.item.id),
                     ),
                   ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 Text(
                   '手动绑定',
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 TextField(
                   controller: manualInputController,
                   onChanged: onManualInputChanged,
@@ -128,7 +130,7 @@ class BatchImportRightPane extends StatelessWidget {
                     isDense: true,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.sm),
                 Row(
                   children: [
                     OutlinedButton(
@@ -141,7 +143,7 @@ class BatchImportRightPane extends StatelessWidget {
                             )
                           : const Text('校验'),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                     FilledButton(
                       onPressed: manualVerifiedId == null || isBusy
                           ? null
@@ -152,19 +154,19 @@ class BatchImportRightPane extends StatelessWidget {
                 ),
                 if (manualVerifiedDetail != null)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: _ManualPreviewCard(
                       detail: manualVerifiedDetail!,
                       verifiedId: manualVerifiedId!,
                     ),
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpacing.md),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: colorScheme.surface,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.tag),
                     border: Border.all(color: colorScheme.outlineVariant),
                   ),
                   child: Row(
@@ -174,14 +176,14 @@ class BatchImportRightPane extends StatelessWidget {
                         color: colorScheme.error,
                         size: 18,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
                           '若候选不正确，建议先查看 Bangumi 条目再手动绑定。',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: AppSpacing.sm),
                       OutlinedButton(
                         onPressed: () => onToggleConflict(item.pageId),
                         child: Text(
@@ -217,16 +219,16 @@ class _CurrentNotionCard extends StatelessWidget {
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.panel),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
           const Icon(Icons.description_outlined),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,10 +252,10 @@ class _CurrentNotionCard extends StatelessWidget {
             ),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
             decoration: BoxDecoration(
               color: colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: Text(
               '${item.bestSimilarity}%',
@@ -305,14 +307,14 @@ class _CandidateCard extends StatelessWidget {
             : colorScheme.outlineVariant);
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.panel),
       onTap: item.isBound || busy ? null : onSelect,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
           color: backgroundColor,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(AppRadius.panel),
+        border: Border.all(color: borderColor),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +324,7 @@ class _CandidateCard extends StatelessWidget {
               height: 54,
               decoration: BoxDecoration(
                 color: colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.tag),
                 image: match.item.imageUrl.trim().isEmpty
                     ? null
                     : DecorationImage(
@@ -335,7 +337,7 @@ class _CandidateCard extends StatelessWidget {
                   ? const Icon(Icons.image_outlined)
                   : null,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,7 +356,7 @@ class _CandidateCard extends StatelessWidget {
                         ),
                       ),
                       if (recommended && !selected) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.sm),
                         _TinyChip(
                           text: '推荐项',
                           backgroundColor: colorScheme.tertiaryContainer
@@ -370,24 +372,31 @@ class _CandidateCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Text(
                     'Bangumi ID · ${match.item.id} · ${match.year == 0 ? '-' : match.year}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
                     children: [
                       _TinyChip(
                         text: match.item.score > 0
                             ? 'bgm ${match.item.score.toStringAsFixed(1)}'
                             : 'bgm -',
-                        backgroundColor: Colors.amber.withValues(alpha: 0.2),
-                        textColor: Colors.amber.shade800,
+                        backgroundColor: (Theme.of(context)
+                                .extension<MappingThemeExtension>()
+                                ?.warningColor ??
+                            Theme.of(context).colorScheme.tertiary)
+                            .withValues(alpha: 0.2),
+                        textColor: Theme.of(context)
+                                .extension<MappingThemeExtension>()
+                                ?.warningColor ??
+                            Theme.of(context).colorScheme.tertiary,
                       ),
                       _TinyChip(
                         text: matchLevelText(match.level),
@@ -404,7 +413,7 @@ class _CandidateCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Column(
               children: [
                 FilledButton(
@@ -413,7 +422,7 @@ class _CandidateCard extends StatelessWidget {
                       : (selected ? onBind : onSelect),
                   child: Text(selected ? '绑定已选' : '选中此项'),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpacing.sm),
                 OutlinedButton(
                   onPressed: onOpenDetail,
                   child: const Text('查看 Bangumi'),
@@ -447,10 +456,10 @@ class _ManualPreviewCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       decoration: BoxDecoration(
         color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.tag),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
@@ -459,7 +468,7 @@ class _ManualPreviewCard extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.row),
               color: colorScheme.surfaceContainerHighest,
               image: detail.imageUrl.trim().isEmpty
                   ? null
@@ -473,7 +482,7 @@ class _ManualPreviewCard extends StatelessWidget {
                 ? const Icon(Icons.image_not_supported_outlined)
                 : null,
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,7 +495,7 @@ class _ManualPreviewCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Bangumi ID · $verifiedId · ${detail.airDate.isEmpty ? '-' : detail.airDate}',
                   style: Theme.of(context).textTheme.bodySmall,
@@ -521,10 +530,10 @@ class _TinyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         text,

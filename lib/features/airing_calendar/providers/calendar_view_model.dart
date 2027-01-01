@@ -890,6 +890,7 @@ class CalendarViewModel extends ChangeNotifier {
     unawaited(_persistCalendarCache());
 
     final bangumiToken = settings.bangumiAccessToken;
+    String? bangumiSyncError;
     if (bangumiToken.isNotEmpty) {
       try {
         await _bangumiApi.updateEpisodeProgress(
@@ -897,8 +898,10 @@ class CalendarViewModel extends ChangeNotifier {
           watchedEpisodes: newWatched,
           accessToken: bangumiToken,
         );
-      } catch (_) {
-        // ignore sync failures
+      } catch (error) {
+        // Notion 已经写成功，这里只记录 Bangumi 侧失败：交给界面说清哪一侧没同步，
+        // 并提供只重试这一侧的口子，不静默吞掉。
+        bangumiSyncError = error.toString();
       }
     }
 
@@ -908,7 +911,26 @@ class CalendarViewModel extends ChangeNotifier {
       newWatched: newWatched,
       oldLastWatchedAt: previousWatchedAt,
       newLastWatchedAt: now,
+      bangumiSyncError: bangumiSyncError,
     );
+  }
+
+  /// 把已经写进 Notion 的进度补同步到 Bangumi。
+  ///
+  /// 不改本地进度，只补另一侧，失败方可单独重试而不会把进度多加一次。
+  Future<bool> retryBangumiSync(WatchUpdateResult result) async {
+    final bangumiToken = _settings?.bangumiAccessToken ?? '';
+    if (bangumiToken.isEmpty) return false;
+    try {
+      await _bangumiApi.updateEpisodeProgress(
+        subjectId: result.subjectId,
+        watchedEpisodes: result.newWatched,
+        accessToken: bangumiToken,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> revertWatchedEpisodes(WatchUpdateResult result) async {
@@ -1422,11 +1444,15 @@ class WatchUpdateResult {
   final DateTime? oldLastWatchedAt;
   final DateTime? newLastWatchedAt;
 
+  /// Bangumi 侧同步失败时的原因；Notion 已写入成功，本地进度也已经是新值。
+  final String? bangumiSyncError;
+
   const WatchUpdateResult({
     required this.subjectId,
     required this.oldWatched,
     required this.newWatched,
     required this.oldLastWatchedAt,
     required this.newLastWatchedAt,
+    this.bangumiSyncError,
   });
 }

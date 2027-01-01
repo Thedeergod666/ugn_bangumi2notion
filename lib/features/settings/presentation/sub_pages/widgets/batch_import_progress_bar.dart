@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
+import '../../../providers/batch_import_view_model.dart';
+
 class BatchImportProgressBar extends StatelessWidget {
   const BatchImportProgressBar({
     super.key,
@@ -22,16 +25,16 @@ class BatchImportProgressBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('待处理', style: textTheme.bodySmall),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             '$pendingCount',
             style: textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpacing.md),
           Text('/ 已完成', style: textTheme.bodySmall),
-          const SizedBox(width: 6),
+          const SizedBox(width: AppSpacing.sm),
           Text(
             '$completedCount',
             style: textTheme.bodyMedium?.copyWith(
@@ -45,7 +48,7 @@ class BatchImportProgressBar extends StatelessWidget {
 
     Widget buildProgressBar() {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: LinearProgressIndicator(
           value: progress,
           minHeight: 8,
@@ -55,7 +58,7 @@ class BatchImportProgressBar extends StatelessWidget {
     }
 
     final helperText = Text(
-      '当前仅扫描最近 30 条未绑定条目：左侧选条目 -> 右侧点候选绑定',
+      '当前仅扫描最近 ${BatchImportViewModel.scanLimit} 条未绑定条目：左侧选条目 -> 右侧点候选绑定',
       style: textTheme.bodySmall?.copyWith(
         color: colorScheme.onSurfaceVariant,
       ),
@@ -66,10 +69,10 @@ class BatchImportProgressBar extends StatelessWidget {
         final isCompact = constraints.maxWidth < 680;
 
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: colorScheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.panel),
             border: Border.all(color: colorScheme.outlineVariant),
           ),
           child: isCompact
@@ -77,18 +80,18 @@ class BatchImportProgressBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     buildCounterRow(),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.sm),
                     buildProgressBar(),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.sm),
                     helperText,
                   ],
                 )
               : Row(
                   children: [
                     buildCounterRow(),
-                    const SizedBox(width: 18),
+                    const SizedBox(width: AppSpacing.lg),
                     Expanded(child: buildProgressBar()),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: AppSpacing.lg),
                     Flexible(child: helperText),
                   ],
                 ),

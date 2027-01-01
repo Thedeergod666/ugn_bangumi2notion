@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'app_tokens.dart';
 import 'dart:ui' show lerpDouble;
 
 @immutable
@@ -60,8 +62,8 @@ class MappingThemeExtension extends ThemeExtension<MappingThemeExtension> {
       warningColor: const Color(0xFFE2A700),
       errorColor: const Color(0xFFE05353),
       statusChipBgAlpha: 0.16,
-      panelRadius: 14,
-      rowRadius: 10,
+      panelRadius: AppRadius.panel,
+      rowRadius: AppRadius.row,
       elevationShadowOpacity: 0.18,
     );
   }
