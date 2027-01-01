@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+
 class DatabaseSettingsViewState {
   const DatabaseSettingsViewState({
     required this.isSaving,
@@ -53,25 +55,25 @@ class DatabaseSettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         _sectionTitle(context, 'Notion 数据源'),
         _buildFormCard(context),
         if (state.errorMessage != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             state.errorMessage!,
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
         if (state.successMessage != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           Text(
             state.successMessage!,
             style: TextStyle(color: Theme.of(context).colorScheme.primary),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Text(
           '配置后用于每日推荐、放送页绑定与同步功能。',
           style: TextStyle(
@@ -85,10 +87,10 @@ class DatabaseSettingsView extends StatelessWidget {
   Widget _buildFormCard(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
@@ -100,7 +102,7 @@ class DatabaseSettingsView extends StatelessWidget {
               labelText: 'Notion Token',
               border: const OutlineInputBorder(),
               suffixIcon: Padding(
-                padding: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
                 child: TextButton.icon(
                   onPressed: callbacks.onOpenNotionIntegrations,
                   icon: const Icon(Icons.key_rounded, size: 18),
@@ -116,7 +118,7 @@ class DatabaseSettingsView extends StatelessWidget {
             obscureText: true,
             onChanged: callbacks.onTokenChanged,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.md),
           TextField(
             controller: notionDatabaseIdController,
             decoration: const InputDecoration(
@@ -125,7 +127,7 @@ class DatabaseSettingsView extends StatelessWidget {
             ),
             onChanged: callbacks.onDatabaseIdChanged,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
               Expanded(
@@ -135,7 +137,7 @@ class DatabaseSettingsView extends StatelessWidget {
                   label: const Text('保存设置'),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpacing.md),
               OutlinedButton.icon(
                 onPressed:
                     state.isSaving ? null : callbacks.onTestConnection,
@@ -157,7 +159,7 @@ class DatabaseSettingsView extends StatelessWidget {
 
   Widget _sectionTitle(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
         style: Theme.of(context)
