@@ -78,25 +78,164 @@ class CalendarView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedItems = state.selectedItems;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    final isGallery = state.calendarViewMode == 'gallery';
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 宽屏是两栏工作台：左边「今天要追的」，右边「追番总览」。
+        // 窄屏退回单栏；画廊模式保持整幅网格。
+        final isWide = constraints.maxWidth >= 840;
+        return ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            if (!state.notionConfigured) _buildNoticeBanner(context),
+            _buildOverviewBar(context),
+            const SizedBox(height: AppSpacing.md),
+            _buildWeekdaySelector(context),
+            const SizedBox(height: AppSpacing.sm),
+            if (selectedItems.isEmpty) ...[
+              _buildEmptyDay(context),
+              const SizedBox(height: AppSpacing.md),
+              _buildBoundPanel(context),
+            ] else if (isGallery) ...[
+              _buildSectionHeader(context, _weekdayLabel()),
+              const SizedBox(height: AppSpacing.sm),
+              _buildGalleryGrid(context, selectedItems),
+              const SizedBox(height: AppSpacing.md),
+              _buildBoundPanel(context),
+            ] else if (isWide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 7,
+                    child: _buildTodayColumn(context, selectedItems),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    flex: 5,
+                    child: _buildBoundPanel(context),
+                  ),
+                ],
+              )
+            else ...[
+              _buildTodayColumn(context, selectedItems),
+              const SizedBox(height: AppSpacing.md),
+              _buildBoundPanel(context),
+            ],
+          ],
+        );
+      },
+    );
+  }
+
+  DateTime _nextDateForWeekday(int weekday, DateTime now) {
+    final base = DateTime(now.year, now.month, now.day);
+    var diff = weekday - now.weekday;
+    if (diff < 0) diff += 7;
+    return base.add(Duration(days: diff));
+  }
+
+  String _weekdayLabel() {
+    final weekday = state.selectedWeekdayInfo;
+    if (weekday.cn.isNotEmpty) return weekday.cn;
+    if (weekday.en.isNotEmpty) return weekday.en;
+    return '周${weekday.id}';
+  }
+
+  Widget _buildSectionHeader(BuildContext context, String title) {
+    final theme = Theme.of(context);
+    return Row(
       children: [
-        if (!state.notionConfigured) _buildNoticeBanner(context),
-        if (state.notionConfigured) ...[
-          _buildBoundSection(context),
-          const SizedBox(height: AppSpacing.md),
-        ],
-        _buildWeekdaySelector(context),
-        const SizedBox(height: AppSpacing.sm),
-        if (selectedItems.isEmpty)
-          _buildEmptyDay(context)
-        else ...[
-          _buildDayHeader(context),
-          const SizedBox(height: AppSpacing.sm),
-          _buildDayItems(context, selectedItems),
-        ],
+        Text(
+          title,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Divider(color: theme.colorScheme.outlineVariant),
+        ),
       ],
     );
+  }
+
+  // 概览条：今天有几部、追到哪、还差多少，一眼看完全部进度。
+  Widget _buildOverviewBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = state.selectedItems;
+    final boundCount =
+        items.where((item) => state.boundIds.contains(item.id)).length;
+    final pendingCount = items
+        .where(
+          (item) => (state.watchedEpisodes[item.id] ?? 0) < item.epsCount,
+        )
+        .length;
+    final watchedTotal = items.fold<int>(
+      0,
+      (sum, item) => sum + (state.watchedEpisodes[item.id] ?? 0),
+    );
+    final episodeTotal = items.fold<int>(
+      0,
+      (sum, item) => sum + (item.epsCount > 0 ? item.epsCount : 1),
+    );
+    final latestWatch = _latestWatchMoment();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      // 窄屏放不下就横向滚动，不硬挤。
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _OverviewStat(value: '${items.length}', label: '今天要追'),
+            const SizedBox(width: AppSpacing.xl),
+            _OverviewStat(value: '$boundCount', label: '已在追'),
+            const SizedBox(width: AppSpacing.xl),
+            _OverviewStat(value: '$pendingCount', label: '还没追完'),
+            const SizedBox(width: AppSpacing.xl),
+            _OverviewStat(
+              value: '$watchedTotal/$episodeTotal',
+              label: '已追集数',
+            ),
+            const SizedBox(width: AppSpacing.xl),
+            if (latestWatch != null)
+              _InfoChip(
+                label: '最近观看 $latestWatch',
+                backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                textColor: theme.colorScheme.onSurfaceVariant,
+                compact: true,
+              ),
+            const SizedBox(width: AppSpacing.lg),
+            ViewModeToggle(
+              mode: state.calendarViewMode,
+              compact: true,
+              onChanged: callbacks.onCalendarViewModeChanged,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String? _latestWatchMoment() {
+    DateTime? latest;
+    for (final value in state.lastWatchedAt.values) {
+      if (value == null) continue;
+      if (latest == null || value.isAfter(latest)) latest = value;
+    }
+    if (latest == null) return null;
+    final hour = latest.hour.toString().padLeft(2, '0');
+    final minute = latest.minute.toString().padLeft(2, '0');
+    return '${latest.month}-${latest.day} $hour:$minute';
   }
 
   Widget _buildEmptyDay(BuildContext context) {
@@ -151,35 +290,27 @@ class CalendarView extends StatelessWidget {
     );
   }
 
-  DateTime _nextDateForWeekday(int weekday, DateTime now) {
-    final base = DateTime(now.year, now.month, now.day);
-    var diff = weekday - now.weekday;
-    if (diff < 0) diff += 7;
-    return base.add(Duration(days: diff));
-  }
-
   Widget _buildNoticeBanner(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.lg),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        color: theme.colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.block),
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: Row(
         children: [
           Icon(
             Icons.info_outline,
-            color: Theme.of(context).colorScheme.primary,
+            color: theme.colorScheme.primary,
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Text(
               '未检测到 Notion 绑定信息，仅展示 Bangumi 放送列表。',
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: theme.textTheme.bodySmall,
             ),
           ),
         ],
@@ -187,98 +318,85 @@ class CalendarView extends StatelessWidget {
     );
   }
 
-  Widget _buildBoundSection(BuildContext context) {
-    final now = DateTime.now();
-    final dateLabel = '${now.year}-${now.month}-${now.day}';
-    final hasBound = state.boundItems.isNotEmpty;
-    final headerText = hasBound ? '$dateLabel · 追番' : dateLabel;
-    final layout =
-        _CalendarModuleLayout.fromWidth(MediaQuery.sizeOf(context).width);
-
+  // 左栏：今天要追的条目，一行一部，进度与 +1 都在行内。
+  Widget _buildTodayColumn(
+    BuildContext context,
+    List<BangumiCalendarItem> items,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              headerText,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Divider(
-                color: Theme.of(context).colorScheme.outlineVariant,
+        _buildSectionHeader(context, '${_weekdayLabel()} · 今天要追的（${items.length}）'),
+        const SizedBox(height: AppSpacing.sm),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: _TodayRow(
+              item: item,
+              detail: state.detailCache[item.id],
+              isBound: state.boundIds.contains(item.id),
+              watchedEpisodes: state.watchedEpisodes[item.id] ?? 0,
+              updatedEpisodes:
+                  state.releaseSummaryCache[item.id]?.updatedEpisodes ?? 0,
+              yougnScore: state.yougnScores[item.id],
+              showRatings: state.showRatings,
+              onTap: () => callbacks.onTapSubject(item.id),
+              onLongPress: () => callbacks.onCopyDaySubjectTitle(
+                item.nameCn.isNotEmpty ? item.nameCn : item.name,
               ),
-            ),
-          ],
-        ),
-        if (hasBound) ...[
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: layout.boundCardHeight,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: state.boundItems.length,
-              separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (context, index) {
-                final item = state.boundItems[index];
-                final title = item.nameCn.isNotEmpty ? item.nameCn : item.name;
-                return SizedBox(
-                  width: layout.boundCardWidth,
-                  child: _BoundBangumiCard(
-                    item: item,
-                    watchedEpisodes: state.watchedEpisodes[item.id] ?? 0,
-                    yougnScore: state.yougnScores[item.id],
-                    detail: state.detailCache[item.id],
-                    releaseSummary: state.releaseSummaryCache[item.id],
-                    lastWatchedAt: state.lastWatchedAt[item.id],
-                    showRatings: state.showRatings,
-                    layout: layout,
-                    onTap: () => callbacks.onTapSubject(item.id),
-                    onLongPress: () =>
-                        callbacks.onCopyBoundSubjectTitle(title),
-                    onIncrement: () =>
-                        callbacks.onIncrementBoundSubject(item.id),
-                  ),
-                );
-              },
+              onIncrement: () => callbacks.onIncrementBoundSubject(item.id),
             ),
           ),
-        ],
       ],
     );
   }
 
-  Widget _buildDayHeader(BuildContext context) {
-    final weekday = state.selectedWeekdayInfo;
-    final label = weekday.cn.isNotEmpty
-        ? weekday.cn
-        : (weekday.en.isNotEmpty ? weekday.en : '周${weekday.id}');
-    return Row(
+  // 右栏：追番总览，每个绑定条目的进度与更新情况。
+  Widget _buildBoundPanel(BuildContext context) {
+    final items = state.boundItems;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
+        _buildSectionHeader(context, '追番总览（${items.length}）'),
+        const SizedBox(height: AppSpacing.sm),
+        if (items.isEmpty)
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(AppRadius.block),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            child: Text(
+              '还没绑定条目。绑定之后这里会显示每部的进度与更新情况。',
+              style: theme.textTheme.bodySmall,
+            ),
+          )
+        else
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: _BoundSummaryRow(
+                item: item,
+                watchedEpisodes: state.watchedEpisodes[item.id] ?? 0,
+                yougnScore: state.yougnScores[item.id],
+                detail: state.detailCache[item.id],
+                releaseSummary: state.releaseSummaryCache[item.id],
+                lastWatchedAt: state.lastWatchedAt[item.id],
+                showRatings: state.showRatings,
+                onTap: () => callbacks.onTapSubject(item.id),
+                onLongPress: () => callbacks.onCopyBoundSubjectTitle(
+                  item.nameCn.isNotEmpty ? item.nameCn : item.name,
+                ),
+                onIncrement: () => callbacks.onIncrementBoundSubject(item.id),
               ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Divider(color: Theme.of(context).colorScheme.outlineVariant),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        ViewModeToggle(
-          mode: state.calendarViewMode,
-          compact: true,
-          onChanged: callbacks.onCalendarViewModeChanged,
-        ),
+            ),
       ],
     );
   }
 
-  Widget _buildDayItems(
+  Widget _buildGalleryGrid(
     BuildContext context,
     List<BangumiCalendarItem> items,
   ) {
@@ -286,47 +404,16 @@ class CalendarView extends StatelessWidget {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final layout = _CalendarModuleLayout.fromWidth(width);
-        final isGallery = state.calendarViewMode == 'gallery';
-        final crossAxisCount =
-            isGallery ? (layout.isWide ? (width >= 1200 ? 3 : 2) : 1) : 1;
-        final childAspectRatio = layout.isNarrow
-            ? 1.38
-            : (isGallery && crossAxisCount > 1 ? 1.9 : 3.0);
-
-        if (crossAxisCount == 1) {
-          return Column(
-            children: [
-              for (final item in items)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: _CalendarItemCard(
-                    item: item,
-                    detail: state.detailCache[item.id],
-                    isBound: state.boundIds.contains(item.id),
-                    isGallery: isGallery,
-                    watchedEpisodes: state.watchedEpisodes[item.id] ?? 0,
-                    releaseSummary: state.releaseSummaryCache[item.id],
-                    airEndDate: state.airEndDateCache[item.id],
-                    lastWatchedAt: state.lastWatchedAt[item.id],
-                    showRatings: state.showRatings,
-                    layout: layout,
-                    onTap: () => callbacks.onTapSubject(item.id),
-                    onLongPress: () => callbacks.onCopyDaySubjectTitle(
-                      item.nameCn.isNotEmpty ? item.nameCn : item.name,
-                    ),
-                  ),
-                ),
-            ],
-          );
-        }
+        final crossAxisCount = width >= 1200 ? 3 : 2;
+        final childAspectRatio = layout.isNarrow ? 1.38 : 1.9;
 
         return GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
+            crossAxisSpacing: AppSpacing.md,
+            mainAxisSpacing: AppSpacing.md,
             childAspectRatio: childAspectRatio,
           ),
           itemCount: items.length,
@@ -336,7 +423,7 @@ class CalendarView extends StatelessWidget {
               item: item,
               detail: state.detailCache[item.id],
               isBound: state.boundIds.contains(item.id),
-              isGallery: isGallery,
+              isGallery: true,
               watchedEpisodes: state.watchedEpisodes[item.id] ?? 0,
               releaseSummary: state.releaseSummaryCache[item.id],
               airEndDate: state.airEndDateCache[item.id],
@@ -351,6 +438,356 @@ class CalendarView extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+/// 概览条上的一个数字。
+class _OverviewStat extends StatelessWidget {
+  const _OverviewStat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: theme.colorScheme.primary,
+          ),
+        ),
+        Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 今天要追的条目：一行放下封面、标题、评分、进度与 +1。
+class _TodayRow extends StatelessWidget {
+  const _TodayRow({
+    required this.item,
+    required this.detail,
+    required this.isBound,
+    required this.watchedEpisodes,
+    required this.updatedEpisodes,
+    required this.yougnScore,
+    required this.showRatings,
+    required this.onTap,
+    required this.onLongPress,
+    required this.onIncrement,
+  });
+
+  final BangumiCalendarItem item;
+  final BangumiSubjectDetail? detail;
+  final bool isBound;
+  final int watchedEpisodes;
+  final int updatedEpisodes;
+  final double? yougnScore;
+  final bool showRatings;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final VoidCallback onIncrement;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final moduleTheme = theme.extension<ContentModuleThemeExtension>() ??
+        ContentModuleThemeExtension.fromScheme(theme.colorScheme);
+    final title = item.nameCn.isNotEmpty ? item.nameCn : item.name;
+    final bangumiScore = detail?.score;
+    final hasBangumiScore =
+        showRatings && bangumiScore != null && bangumiScore > 0;
+    final total = _resolveTotalEpisodes(
+      detail?.epsCount ?? item.epsCount,
+      watchedEpisodes,
+      updatedEpisodes,
+    );
+
+    return Material(
+      color: isBound
+          ? theme.colorScheme.primaryContainer.withValues(alpha: 0.22)
+          : moduleTheme.containerColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.block),
+        side: BorderSide(color: moduleTheme.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CoverImage(
+                url: item.imageUrl,
+                width: 48,
+                height: 64,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: moduleTheme.primaryTextColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (showRatings && yougnScore != null)
+                          _InfoChip(
+                            label: '悠gn ${yougnScore!.toStringAsFixed(1)}',
+                            backgroundColor:
+                                moduleTheme.progressRemainingColor,
+                            textColor: moduleTheme.primaryTextColor,
+                            compact: true,
+                          ),
+                        if (hasBangumiScore) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          _InfoChip(
+                            label: 'BGM ${bangumiScore.toStringAsFixed(1)}',
+                            backgroundColor:
+                                moduleTheme.progressUpdatedColor,
+                            textColor: moduleTheme.primaryTextColor,
+                            compact: true,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    ProgressSegmentsBar(
+                      watched: watchedEpisodes,
+                      updated: updatedEpisodes,
+                      total: total,
+                      watchedColor: moduleTheme.progressWatchedColor,
+                      updatedColor: moduleTheme.progressUpdatedColor,
+                      remainingColor: moduleTheme.progressRemainingColor,
+                      height: 6,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        Text(
+                          '已追 $watchedEpisodes / 共 $total',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: moduleTheme.secondaryTextColor,
+                          ),
+                        ),
+                        if (isBound) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          _InfoChip(
+                            label: '已绑定',
+                            backgroundColor:
+                                moduleTheme.progressRemainingColor,
+                            textColor: moduleTheme.primaryTextColor,
+                            compact: true,
+                          ),
+                        ],
+                        const Spacer(),
+                        if (isBound)
+                          _BoundQuickActionButton(onPressed: onIncrement),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 右栏的追番汇总：进度 + 最近更新 / 下次更新 / 最近观看。
+class _BoundSummaryRow extends StatelessWidget {
+  const _BoundSummaryRow({
+    required this.item,
+    required this.watchedEpisodes,
+    required this.yougnScore,
+    required this.detail,
+    required this.releaseSummary,
+    required this.lastWatchedAt,
+    required this.showRatings,
+    required this.onTap,
+    required this.onLongPress,
+    required this.onIncrement,
+  });
+
+  final BangumiCalendarItem item;
+  final int watchedEpisodes;
+  final double? yougnScore;
+  final BangumiSubjectDetail? detail;
+  final EpisodeReleaseSummary? releaseSummary;
+  final DateTime? lastWatchedAt;
+  final bool showRatings;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final VoidCallback onIncrement;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final moduleTheme = theme.extension<ContentModuleThemeExtension>() ??
+        ContentModuleThemeExtension.fromScheme(theme.colorScheme);
+    final title = item.nameCn.isNotEmpty ? item.nameCn : item.name;
+    final summary = releaseSummary ?? EpisodeReleaseSummary.empty;
+    final updated = summary.updatedEpisodes;
+    final bangumiScore = detail?.score;
+    final hasBangumiScore =
+        showRatings && bangumiScore != null && bangumiScore > 0;
+    final total = _resolveTotalEpisodes(
+      detail?.epsCount ?? item.epsCount,
+      watchedEpisodes,
+      updated,
+    );
+    final missingCount = max(0, updated - watchedEpisodes);
+    final cadenceLabel =
+        _formatWeeklyUpdateLabel(summary.nextAiredAt, item.airWeekday);
+    final watchStatusLabel = cadenceLabel.isEmpty ? '看到' : '$cadenceLabel ·';
+    final watchStatusValue = watchedEpisodes > 0
+        ? (cadenceLabel.isEmpty
+            ? 'EP$watchedEpisodes'
+            : '看到 EP$watchedEpisodes')
+        : (cadenceLabel.isEmpty ? '-' : '看到 -');
+
+    return Material(
+      color: moduleTheme.containerColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.block),
+        side: BorderSide(color: moduleTheme.borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CoverImage(
+                url: item.imageUrl,
+                width: 48,
+                height: 64,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              color: moduleTheme.primaryTextColor,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (showRatings && yougnScore != null)
+                          _InfoChip(
+                            label: '悠gn ${yougnScore!.toStringAsFixed(1)}',
+                            backgroundColor:
+                                moduleTheme.progressRemainingColor,
+                            textColor: moduleTheme.primaryTextColor,
+                            compact: true,
+                          ),
+                        if (hasBangumiScore) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          _InfoChip(
+                            label: 'BGM ${bangumiScore.toStringAsFixed(1)}',
+                            backgroundColor:
+                                moduleTheme.progressUpdatedColor,
+                            textColor: moduleTheme.primaryTextColor,
+                            compact: true,
+                          ),
+                        ],
+                        if (missingCount > 0) ...[
+                          const SizedBox(width: AppSpacing.xs),
+                          _CompactUnreadBadge(
+                            count: missingCount,
+                            backgroundColor: moduleTheme.badgeColor,
+                            textColor: moduleTheme.badgeTextColor,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    ProgressSegmentsBar(
+                      watched: watchedEpisodes,
+                      updated: updated,
+                      total: total,
+                      watchedColor: moduleTheme.progressWatchedColor,
+                      updatedColor: moduleTheme.progressUpdatedColor,
+                      remainingColor: moduleTheme.progressRemainingColor,
+                      height: 8,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _LabeledValueRow(
+                      label: watchStatusLabel,
+                      value: watchStatusValue,
+                      highlightLabel: cadenceLabel.isNotEmpty,
+                    ),
+                    _LabeledValueRow(
+                      label: '最近更新',
+                      value: _formatLatestEpisodeUpdate(summary),
+                      highlightLabel: true,
+                    ),
+                    _LabeledValueRow(
+                      label: '下次更新',
+                      value: _formatNextEpisodeUpdate(summary),
+                    ),
+                    _LabeledValueRow(
+                      label: '最近观看',
+                      value: _formatWatchMoment(lastWatchedAt),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        Text(
+                          '已追 $watchedEpisodes / 已更 $updated / 共 $total',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: moduleTheme.secondaryTextColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const Spacer(),
+                        _BoundQuickActionButton(onPressed: onIncrement),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -426,205 +863,6 @@ class _WeekdayChipLabel extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _BoundBangumiCard extends StatelessWidget {
-  const _BoundBangumiCard({
-    required this.item,
-    required this.watchedEpisodes,
-    required this.yougnScore,
-    required this.detail,
-    required this.releaseSummary,
-    required this.lastWatchedAt,
-    required this.showRatings,
-    required this.layout,
-    required this.onTap,
-    required this.onLongPress,
-    required this.onIncrement,
-  });
-
-  final BangumiCalendarItem item;
-  final int watchedEpisodes;
-  final double? yougnScore;
-  final BangumiSubjectDetail? detail;
-  final EpisodeReleaseSummary? releaseSummary;
-  final DateTime? lastWatchedAt;
-  final bool showRatings;
-  final _CalendarModuleLayout layout;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-  final VoidCallback onIncrement;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final moduleTheme = theme.extension<ContentModuleThemeExtension>() ??
-        ContentModuleThemeExtension.fromScheme(theme.colorScheme);
-    final title = item.nameCn.isNotEmpty ? item.nameCn : item.name;
-    final summary = releaseSummary ?? EpisodeReleaseSummary.empty;
-    final updated = summary.updatedEpisodes;
-    final bangumiScore = detail?.score;
-    final hasBangumiScore =
-        showRatings && bangumiScore != null && bangumiScore > 0;
-    final total = _resolveTotalEpisodes(
-      detail?.epsCount ?? item.epsCount,
-      watchedEpisodes,
-      updated,
-    );
-    final missingCount = max(0, updated - watchedEpisodes);
-    final progressLabel =
-        '已追 $watchedEpisodes / 已更 $updated / 共 ${total > 0 ? total : '-'}';
-    final cadenceLabel =
-        _formatWeeklyUpdateLabel(summary.nextAiredAt, item.airWeekday);
-    final watchStatusLabel = cadenceLabel.isEmpty ? '看到' : '$cadenceLabel ·';
-    final watchStatusValue = watchedEpisodes > 0
-        ? (cadenceLabel.isEmpty
-            ? 'EP$watchedEpisodes'
-            : '看到 EP$watchedEpisodes')
-        : (cadenceLabel.isEmpty ? '-' : '看到 -');
-
-    return Material(
-      color: moduleTheme.containerColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.block),
-        side: BorderSide(color: moduleTheme.borderColor),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _CoverImage(
-                          url: item.imageUrl,
-                          width: layout.boundCoverWidth,
-                          height: layout.boundCoverHeight,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  // 给右侧未读徽标预留的位置，跟着徽标宽度走，不进间距阶梯。
-                                  right: missingCount > 0 ? 28 : 0,
-                                ),
-                                child: Text(
-                                  title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    color: moduleTheme.primaryTextColor,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.25,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Wrap(
-                                spacing: AppSpacing.sm,
-                                runSpacing: AppSpacing.sm,
-                                children: [
-                                  if (showRatings && yougnScore != null) ...[
-                                    _InfoChip(
-                                      label:
-                                          '悠gn ${yougnScore!.toStringAsFixed(1)}',
-                                      backgroundColor:
-                                          moduleTheme.progressRemainingColor,
-                                      textColor: moduleTheme.primaryTextColor,
-                                      compact: true,
-                                    ),
-                                  ],
-                                  if (hasBangumiScore)
-                                    _InfoChip(
-                                      label:
-                                          'BGM ${bangumiScore.toStringAsFixed(1)}',
-                                      backgroundColor:
-                                          moduleTheme.progressUpdatedColor,
-                                      textColor: moduleTheme.primaryTextColor,
-                                      compact: true,
-                                    ),
-                                  _BoundQuickActionButton(
-                                    onPressed: onIncrement,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              _LabeledValueRow(
-                                label: watchStatusLabel,
-                                value: watchStatusValue,
-                                highlightLabel: cadenceLabel.isNotEmpty,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              _LabeledValueRow(
-                                label: '最近更新',
-                                value: _formatLatestEpisodeUpdate(summary),
-                                highlightLabel: true,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              _LabeledValueRow(
-                                label: '下次更新',
-                                value: _formatNextEpisodeUpdate(summary),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              _LabeledValueRow(
-                                label: '最近观看',
-                                value: _formatWatchMoment(lastWatchedAt),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  ProgressSegmentsBar(
-                    watched: watchedEpisodes,
-                    updated: updated,
-                    total: total,
-                    watchedColor: moduleTheme.progressWatchedColor,
-                    updatedColor: moduleTheme.progressUpdatedColor,
-                    remainingColor: moduleTheme.progressRemainingColor,
-                    height: 10,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    progressLabel,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: moduleTheme.secondaryTextColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (missingCount > 0)
-              Positioned(
-                top: 10,
-                right: 10,
-                child: _CompactUnreadBadge(
-                  count: missingCount,
-                  backgroundColor: moduleTheme.badgeColor,
-                  textColor: moduleTheme.badgeTextColor,
-                ),
-              ),
-          ],
-        ),
-      ),
     );
   }
 }

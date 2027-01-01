@@ -32,3 +32,25 @@ cd ../before && flutter test test/tool/page_level_shot_test.dart
 
 产物落在各自的 `test/tool/out/`（当天快照，页面里带今天的日期，不是逐像素回归基线；
 逐像素基线在 `test/tool/page_golden_test.dart`）。
+
+## 第二轮：放送页真重排（阶段五）
+
+第一轮对照图的结论是"观感没变"——那一轮只做了 Token 归位与状态视图落地，排布确实没动。
+这一轮把放送页按工作台重排，差别在版式本身。
+
+| 图 | 文件 | 说明 |
+| --- | --- | --- |
+| 重排前 | `relayout_before_page_calendar.png` | 阶段四的放送页：上下两段，绑定卡横向轨道 |
+| 重排后 | `relayout_after_page_calendar.png` | 概览条 + 周 chips + 左「今天要追的」+ 右「追番总览」 |
+| 方向 0 | `direction_0_current.png` | 现状原型（对照用） |
+| 方向 A | `direction_a_workbench.png` | 双栏工作台原型 → 本轮落地的就是它 |
+| 方向 B | `direction_b_compact.png` | 单栏紧凑清单原型 → 备选，主人点头再换 |
+
+> 生成方式：`test/tool/layout_directions_test.dart` 出三张方向图，
+> `test/tool/page_level_shot_test.dart` 出真实页面整页图。
+
+差别看得见的地方：
+
+- 顶部多了一条概览条：今天要追几部、已在追、还没追完、已追集数、最近观看，外加列表/画廊切换。
+- 绑定卡从"下方横向一排"挪到"右栏竖排汇总"，左栏让位给"今天要追的"紧凑行。
+- 一行之内放得下封面、标题、评分、进度、已追/共、已绑定和 +1，不用再点开卡片看细节。
