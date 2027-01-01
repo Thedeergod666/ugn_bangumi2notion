@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../app/app_settings.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/kazumi_theme.dart';
 import '../../../../core/widgets/navigation_shell.dart';
 import '../../providers/appearance_settings_view_model.dart';
@@ -83,14 +84,14 @@ class AppearanceSettingsPage extends StatelessWidget {
           content: SizedBox(
             width: 420,
             child: Wrap(
-              spacing: 16,
-              runSpacing: 16,
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.lg,
               children: KazumiTheme.seeds.map((seed) {
                 final isSelected = seed.id == model.colorSchemeId;
                 final base = seed.color;
                 return InkWell(
                   onTap: () => Navigator.pop(context, seed.id),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.block),
                   child: SizedBox(
                     width: 80,
                     child: Column(
@@ -129,7 +130,7 @@ class AppearanceSettingsPage extends StatelessWidget {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
                           seed.label,
                           style: Theme.of(context).textTheme.labelMedium,

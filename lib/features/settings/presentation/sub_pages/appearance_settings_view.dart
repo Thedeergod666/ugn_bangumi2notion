@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_tokens.dart';
+
 class AppearanceSettingsViewState {
   const AppearanceSettingsViewState({
     required this.themeModeLabel,
@@ -54,7 +56,7 @@ class AppearanceSettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
         _sectionTitle(context, '外观'),
         _buildGroup(
@@ -89,12 +91,12 @@ class AppearanceSettingsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.sm),
         Text(
           '动态配色在部分平台/版本可能不可用。',
           style: TextStyle(color: colorScheme.onSurfaceVariant),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.card),
         _sectionTitle(context, 'OLED 优化'),
         _buildGroup(
           context,
@@ -107,7 +109,7 @@ class AppearanceSettingsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpacing.card),
         _sectionTitle(context, '窗口'),
         _buildGroup(
           context,
@@ -126,11 +128,13 @@ class AppearanceSettingsView extends StatelessWidget {
 
   Widget _buildGroup(BuildContext context, List<Widget> tiles) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colorScheme.outlineVariant),
+    // 用 Material 而不是 Container 画底色：ListTile 的墨水飞溅要画在最近的 Material 上，
+    // 套在有底色的 DecoratedBox 里会看不见点击反馈。
+    return Material(
+      color: colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: Column(children: _addDividers(context, tiles)),
     );
@@ -179,7 +183,7 @@ class AppearanceSettingsView extends StatelessWidget {
 
   Widget _sectionTitle(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Text(
         title,
         style: Theme.of(context)
