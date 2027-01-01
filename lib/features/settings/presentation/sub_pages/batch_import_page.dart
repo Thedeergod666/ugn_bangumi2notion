@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/app_services.dart';
 import '../../../../app/app_settings.dart';
 import '../../../../core/database/settings_storage.dart';
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/navigation_shell.dart';
 import '../../../../models/bangumi_models.dart';
 import '../../../../models/notion_models.dart';
@@ -402,7 +403,7 @@ class _BatchImportPageState extends State<BatchImportPage> {
               ),
             ],
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(AppSpacing.lg),
               child: BatchImportView(
                 state: BatchImportViewState(
                   isLoading: model.isLoading,

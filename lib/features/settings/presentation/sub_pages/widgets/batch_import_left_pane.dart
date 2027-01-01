@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 import '../../../../../core/theme/mapping_theme_extension.dart';
 import '../../../providers/batch_binding_ui_models.dart';
 
@@ -35,13 +36,13 @@ class BatchImportLeftPane extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppRadius.large),
         border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.sm),
             child: Row(
               children: [
                 Text(
@@ -52,10 +53,10 @@ class BatchImportLeftPane extends StatelessWidget {
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
                   decoration: BoxDecoration(
                     border: Border.all(color: colorScheme.outlineVariant),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.row),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<BatchSortMode>(
@@ -95,9 +96,9 @@ class BatchImportLeftPane extends StatelessWidget {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(AppSpacing.sm),
                     itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final isActive = item.pageId == activePageId;
@@ -113,7 +114,7 @@ class BatchImportLeftPane extends StatelessWidget {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
             child: Row(
               children: [
                 Text(
@@ -128,7 +129,7 @@ class BatchImportLeftPane extends StatelessWidget {
                       selectedCount == 0 || isBusy ? null : onSkipSelected,
                   child: const Text('跳过'),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpacing.sm),
                 FilledButton(
                   onPressed:
                       selectedCount == 0 || isBusy ? null : onBindSelected,
@@ -178,20 +179,20 @@ class _LeftItemCard extends StatelessWidget {
     };
 
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppRadius.panel),
       onTap: onTap,
       child: Ink(
         decoration: BoxDecoration(
           color: active
               ? colorScheme.primaryContainer.withValues(alpha: 0.35)
               : colorScheme.surface,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.panel),
           border: Border.all(
             color: active ? colorScheme.primary : colorScheme.outlineVariant,
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppSpacing.sm),
           child: Row(
             children: [
               Checkbox(
@@ -211,7 +212,7 @@ class _LeftItemCard extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                           ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       'Notion ID · ${item.notionId ?? item.pageId}',
                       maxLines: 1,
@@ -223,7 +224,7 @@ class _LeftItemCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.sm),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -232,14 +233,14 @@ class _LeftItemCard extends StatelessWidget {
                     textColor: colorScheme.onPrimaryContainer,
                     backgroundColor: colorScheme.primaryContainer,
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   _SmallChip(
                     text: statusText,
                     textColor: statusColor,
                     backgroundColor: statusColor.withValues(alpha: 0.12),
                     borderColor: statusColor.withValues(alpha: 0.3),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   _SmallChip(
                     text: matchLevelText(level),
                     textColor: colorScheme.onSurfaceVariant,
@@ -271,10 +272,10 @@ class _SmallChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: borderColor == null ? null : Border.all(color: borderColor!),
       ),
       child: Text(

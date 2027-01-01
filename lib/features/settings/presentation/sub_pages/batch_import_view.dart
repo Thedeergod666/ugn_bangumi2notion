@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/app_state_view.dart';
 import '../../../../models/bangumi_models.dart';
 import '../../providers/batch_binding_ui_models.dart';
@@ -124,12 +125,12 @@ class BatchImportView extends StatelessWidget {
           onOneClickBind: callbacks.onOneClickBind,
           isBinding: state.isBulkBinding,
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: AppSpacing.sm),
         BatchImportProgressBar(
           pendingCount: state.pendingCount,
           completedCount: state.completedCount,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppSpacing.md),
         Expanded(
           child: LayoutBuilder(
             builder: (context, constraints) {
@@ -151,7 +152,7 @@ class BatchImportView extends StatelessWidget {
                         onBindSelected: callbacks.onBindSelected,
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.sm),
                     Expanded(
                       child: BatchImportRightPane(
                         activeItem: state.activeItem,
@@ -193,7 +194,7 @@ class BatchImportView extends StatelessWidget {
                       onBindSelected: callbacks.onBindSelected,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: BatchImportRightPane(
                       activeItem: state.activeItem,

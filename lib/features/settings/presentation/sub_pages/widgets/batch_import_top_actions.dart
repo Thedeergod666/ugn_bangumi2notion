@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../core/theme/app_tokens.dart';
 class BatchImportTopActions extends StatelessWidget {
   const BatchImportTopActions({
     super.key,
@@ -34,13 +35,13 @@ class BatchImportTopActions extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         FilterChip(
           selected: onlyUnbound,
           onSelected: onOnlyUnboundChanged,
           label: const Text('仅未绑定'),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpacing.md),
         FilledButton.icon(
           onPressed: isBinding ? null : onOneClickBind,
           icon: isBinding
